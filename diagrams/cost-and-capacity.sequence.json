@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Cost and capacity — request path",
+    "output": "public/diagrams/cost-and-capacity.html",
+    "locale": "en",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "user or caller"
+    },
+    {
+      "id": "edge",
+      "type": "frontend",
+      "label": "Entry point",
+      "sublabel": "request boundary"
+    },
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "System",
+      "sublabel": "Cost and capacity"
+    },
+    {
+      "id": "state",
+      "type": "database",
+      "label": "State / dependency",
+      "sublabel": "durable or shared"
+    }
+  ],
+  "messages": [
+    {
+      "id": "request",
+      "from": "client",
+      "to": "edge",
+      "y": 160,
+      "label": "make request",
+      "variant": "default"
+    },
+    {
+      "id": "route",
+      "from": "edge",
+      "to": "service",
+      "y": 190,
+      "label": "validate and route",
+      "variant": "emphasis"
+    },
+    {
+      "id": "operation",
+      "from": "service",
+      "to": "state",
+      "y": 225,
+      "label": "apply cost and capacity rule",
+      "variant": "default"
+    },
+    {
+      "id": "result",
+      "from": "state",
+      "to": "service",
+      "y": 260,
+      "label": "state or result",
+      "variant": "return"
+    },
+    {
+      "id": "response",
+      "from": "service",
+      "to": "edge",
+      "y": 295,
+      "label": "return outcome",
+      "variant": "return"
+    },
+    {
+      "id": "reply",
+      "from": "edge",
+      "to": "client",
+      "y": 325,
+      "label": "response",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "edge",
+      "from": 185,
+      "to": 330,
+      "type": "frontend"
+    },
+    {
+      "participant": "service",
+      "from": 205,
+      "to": 300,
+      "type": "backend"
+    },
+    {
+      "participant": "state",
+      "from": 220,
+      "to": 265,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Follow the handoff",
+      "items": [
+        "Cost design estimates resource use and maps it to pricing drivers such as compute time, storage, requests, data transfer, and support effort.",
+        "cost or revenue expressed per meaningful unit, such as per active user",
+        "Estimate monthly cost drivers for one million image views. Identify which measurements would most improve the "
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Design attention",
+      "items": [
+        "Overprovisioning buys headroom but wastes money; aggressive utilization saves money but reduces room for bursts and failures.",
+        "Optimizing a unit price while ignoring request volume, data transfer, idle resources, and operational labor.",
+        "Trace failure behavior and user-visible outcome"
+      ]
+    }
+  ]
+}

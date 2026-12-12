@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "File storage and sharing — request path",
+    "output": "public/diagrams/file-storage-and-sharing.html",
+    "locale": "en",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "user or caller"
+    },
+    {
+      "id": "edge",
+      "type": "frontend",
+      "label": "Entry point",
+      "sublabel": "request boundary"
+    },
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "System",
+      "sublabel": "File storage and sharing"
+    },
+    {
+      "id": "state",
+      "type": "database",
+      "label": "State / dependency",
+      "sublabel": "durable or shared"
+    }
+  ],
+  "messages": [
+    {
+      "id": "request",
+      "from": "client",
+      "to": "edge",
+      "y": 160,
+      "label": "make request",
+      "variant": "default"
+    },
+    {
+      "id": "route",
+      "from": "edge",
+      "to": "service",
+      "y": 190,
+      "label": "validate and route",
+      "variant": "emphasis"
+    },
+    {
+      "id": "operation",
+      "from": "service",
+      "to": "state",
+      "y": 225,
+      "label": "apply file storage and sharing rule",
+      "variant": "default"
+    },
+    {
+      "id": "result",
+      "from": "state",
+      "to": "service",
+      "y": 260,
+      "label": "state or result",
+      "variant": "return"
+    },
+    {
+      "id": "response",
+      "from": "service",
+      "to": "edge",
+      "y": 295,
+      "label": "return outcome",
+      "variant": "return"
+    },
+    {
+      "id": "reply",
+      "from": "edge",
+      "to": "client",
+      "y": 325,
+      "label": "response",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "edge",
+      "from": 185,
+      "to": 330,
+      "type": "frontend"
+    },
+    {
+      "participant": "service",
+      "from": 205,
+      "to": 300,
+      "type": "backend"
+    },
+    {
+      "participant": "state",
+      "from": 220,
+      "to": 265,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Follow the handoff",
+      "items": [
+        "A file service stores bytes in object storage, keeps ownership and metadata in a database, and grants scoped access through authenticated APIs or temporary URLs.",
+        "descriptive fields such as owner, size, media type, and upload state",
+        "Design upload, virus-scan, download, and share-link flows for a private document."
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Design attention",
+      "items": [
+        "Separating metadata from file bytes scales well, but consistency, scanning, sharing permissions, and orphan cleanup need careful design.",
+        "Trusting the filename or client-reported content type as proof that an uploaded file is safe.",
+        "Trace failure behavior and user-visible outcome"
+      ]
+    }
+  ]
+}

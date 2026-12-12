@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Security fundamentals — request path",
+    "output": "public/diagrams/security-fundamentals.html",
+    "locale": "en",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "user or caller"
+    },
+    {
+      "id": "edge",
+      "type": "frontend",
+      "label": "Entry point",
+      "sublabel": "request boundary"
+    },
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "System",
+      "sublabel": "Security fundamentals"
+    },
+    {
+      "id": "state",
+      "type": "database",
+      "label": "State / dependency",
+      "sublabel": "durable or shared"
+    }
+  ],
+  "messages": [
+    {
+      "id": "request",
+      "from": "client",
+      "to": "edge",
+      "y": 160,
+      "label": "make request",
+      "variant": "default"
+    },
+    {
+      "id": "route",
+      "from": "edge",
+      "to": "service",
+      "y": 190,
+      "label": "validate and route",
+      "variant": "emphasis"
+    },
+    {
+      "id": "operation",
+      "from": "service",
+      "to": "state",
+      "y": 225,
+      "label": "apply security fundamentals rule",
+      "variant": "default"
+    },
+    {
+      "id": "result",
+      "from": "state",
+      "to": "service",
+      "y": 260,
+      "label": "state or result",
+      "variant": "return"
+    },
+    {
+      "id": "response",
+      "from": "service",
+      "to": "edge",
+      "y": 295,
+      "label": "return outcome",
+      "variant": "return"
+    },
+    {
+      "id": "reply",
+      "from": "edge",
+      "to": "client",
+      "y": 325,
+      "label": "response",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "edge",
+      "from": 185,
+      "to": 330,
+      "type": "frontend"
+    },
+    {
+      "participant": "service",
+      "from": 205,
+      "to": 300,
+      "type": "backend"
+    },
+    {
+      "participant": "state",
+      "from": 220,
+      "to": 265,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Follow the handoff",
+      "items": [
+        "System security reduces risk through threat modeling, least privilege, encryption, patching, input validation, and layered controls.",
+        "a structured view of assets, attackers, entry points, and possible harm",
+        "Threat-model a file upload endpoint. List assets, two abuse paths, and mitigations at both application and sto"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Design attention",
+      "items": [
+        "Controls reduce specific risks but add engineering and operational cost; security depends on the whole lifecycle, not one product.",
+        "Trusting client-side validation or hiding a URL as the only access control.",
+        "Trace failure behavior and user-visible outcome"
+      ]
+    }
+  ]
+}

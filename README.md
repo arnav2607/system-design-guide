@@ -1,6 +1,6 @@
 # Systems School
 
-A hands-on system design learning site for beginners, built with Vite, React, TypeScript, and MDX.
+A beginner-friendly, interactive system design course built with Vite, React, TypeScript, and MDX.
 
 ## Run locally
 
@@ -13,6 +13,6 @@ Create a production build with `npm run build`.
 
 ## Learning roadmap
 
-The sidebar lists the five learning levels and their topics. Lessons are added a level at a time; the current preview contains the complete **Opening a URL** sample lesson. It includes a real-life analogy, technical walkthrough, Archify sequence diagram, trade-offs, five quiz questions, and a practice exercise.
+The sidebar contains all five levels and 52 complete lessons, from networking foundations through production operations and system design case studies. Every lesson includes a real-life analogy, a deeper technical explanation with terms defined, an interactive Archify diagram, trade-offs and common mistakes, a five-question quiz, and a practice exercise.
 
-The interactive lab contains load balancing, LRU caching, and consistent hashing simulators. Theme choice and lesson completion are saved in the browser.
+The interactive lab includes load-balancing, LRU caching, and consistent-hashing simulators. Theme choice and lesson completion are saved in the browser.

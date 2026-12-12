@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": { "title": "Failover to Keep Serving Requests", "locale": "en", "output": "public/diagrams/availability-reliability.html", "quality_profile": "showcase" },
+  "participants": [
+    { "id": "user", "type": "external", "label": "User", "sublabel": "needs a response" },
+    { "id": "balancer", "type": "cloud", "label": "Load balancer", "sublabel": "routes traffic" },
+    { "id": "primary", "type": "backend", "label": "Server A", "sublabel": "unhealthy" },
+    { "id": "backup", "type": "backend", "label": "Server B", "sublabel": "healthy copy" }
+  ],
+  "messages": [
+    { "id": "request", "from": "user", "to": "balancer", "y": 170, "label": "Request a page", "variant": "emphasis" },
+    { "id": "route-a", "from": "balancer", "to": "primary", "y": 205, "label": "Try Server A" },
+    { "id": "failure", "from": "primary", "to": "balancer", "y": 240, "label": "Health check fails", "variant": "return" },
+    { "id": "route-b", "from": "balancer", "to": "backup", "y": 280, "label": "Route to Server B", "variant": "emphasis" },
+    { "id": "response", "from": "backup", "to": "user", "y": 320, "label": "Successful response", "variant": "return" }
+  ],
+  "cards": [{ "dot": "rose", "title": "What this can and cannot do", "items": ["A healthy spare can preserve availability after one server fails.", "Reliability also depends on returning correct results.", "Shared network, power, or data failures can still affect both copies."] }]
+}

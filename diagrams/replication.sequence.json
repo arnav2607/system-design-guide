@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Replication — request path",
+    "output": "public/diagrams/replication.html",
+    "locale": "en",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "user or caller"
+    },
+    {
+      "id": "edge",
+      "type": "frontend",
+      "label": "Entry point",
+      "sublabel": "request boundary"
+    },
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "System",
+      "sublabel": "Replication"
+    },
+    {
+      "id": "state",
+      "type": "database",
+      "label": "State / dependency",
+      "sublabel": "durable or shared"
+    }
+  ],
+  "messages": [
+    {
+      "id": "request",
+      "from": "client",
+      "to": "edge",
+      "y": 160,
+      "label": "make request",
+      "variant": "default"
+    },
+    {
+      "id": "route",
+      "from": "edge",
+      "to": "service",
+      "y": 190,
+      "label": "validate and route",
+      "variant": "emphasis"
+    },
+    {
+      "id": "operation",
+      "from": "service",
+      "to": "state",
+      "y": 225,
+      "label": "apply replication rule",
+      "variant": "default"
+    },
+    {
+      "id": "result",
+      "from": "state",
+      "to": "service",
+      "y": 260,
+      "label": "state or result",
+      "variant": "return"
+    },
+    {
+      "id": "response",
+      "from": "service",
+      "to": "edge",
+      "y": 295,
+      "label": "return outcome",
+      "variant": "return"
+    },
+    {
+      "id": "reply",
+      "from": "edge",
+      "to": "client",
+      "y": 325,
+      "label": "response",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "edge",
+      "from": 185,
+      "to": 330,
+      "type": "frontend"
+    },
+    {
+      "participant": "service",
+      "from": 205,
+      "to": 300,
+      "type": "backend"
+    },
+    {
+      "participant": "state",
+      "from": 220,
+      "to": 265,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Follow the handoff",
+      "items": [
+        "Replication copies data from a leader or peer to other nodes to improve read capacity, locality, and recovery options.",
+        "a pattern where one node accepts writes and followers copy its changes",
+        "For a profile update, decide whether the next read can use a replica. Describe a routing rule that preserves r"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Design attention",
+      "items": [
+        "Replicas can scale reads and improve recovery, but lag can produce stale reads and failover can lose or conflict with recent writes.",
+        "Reading immediately from a lagging replica after a write when the user expects read-your-writes behavior.",
+        "Trace failure behavior and user-visible outcome"
+      ]
+    }
+  ]
+}

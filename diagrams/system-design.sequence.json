@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": { "title": "Planning a Software System", "locale": "en", "output": "public/diagrams/system-design.html", "quality_profile": "showcase" },
+  "participants": [
+    { "id": "stakeholder", "type": "external", "label": "User / team", "sublabel": "states a need" },
+    { "id": "designer", "type": "backend", "label": "Designer", "sublabel": "makes choices" },
+    { "id": "needs", "type": "cloud", "label": "Requirements", "sublabel": "goals + limits" },
+    { "id": "system", "type": "backend", "label": "System", "sublabel": "parts working together" }
+  ],
+  "messages": [
+    { "id": "goal", "from": "stakeholder", "to": "designer", "y": 170, "label": "Describe the user goal", "variant": "emphasis" },
+    { "id": "clarify", "from": "designer", "to": "needs", "y": 205, "label": "Clarify behavior + quality" },
+    { "id": "needs-return", "from": "needs", "to": "designer", "y": 235, "label": "Prioritized requirements", "variant": "return" },
+    { "id": "choose", "from": "designer", "to": "system", "y": 270, "label": "Choose parts + interfaces", "variant": "emphasis" },
+    { "id": "evaluate", "from": "system", "to": "designer", "y": 300, "label": "Check speed, cost, failure", "variant": "return" },
+    { "id": "explain", "from": "designer", "to": "stakeholder", "y": 335, "label": "Explain the trade-offs", "variant": "return" }
+  ],
+  "cards": [{ "dot": "emerald", "title": "Design loop", "items": ["Start with user goals and constraints.", "Choose components and their communication rules.", "Evaluate qualities such as speed, availability, privacy, and cost.", "Revise when a choice no longer fits the requirements."] }]
+}

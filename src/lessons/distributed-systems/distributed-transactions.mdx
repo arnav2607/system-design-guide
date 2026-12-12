@@ -1,0 +1,40 @@
+import Quiz from '../../Quiz';
+
+<h2 id="simple-version">The simple version</h2>
+
+A group reservation across two venues needs both bookings to succeed or a plan to undo the first if the second fails.
+
+<h2 id="technical-version">Under the hood</h2>
+
+A distributed transaction coordinates changes across independent data stores so partial completion does not violate a business invariant.
+
+**two-phase commit** means a coordinator asks participants to prepare, then commit or abort. **coordinator** means the component that drives a multi-party transaction protocol. **atomicity** means the property that a transaction is all-or-nothing. The key design question is which workload, failure mode, or user expectation this component needs to support. Begin with a clear contract between the caller and the component; then measure the behavior under realistic load.
+
+<ol>
+<li><strong>two-phase commit</strong>: a coordinator asks participants to prepare, then commit or abort. This term helps you reason about the behavior instead of treating the component as a black box.</li>
+<li><strong>coordinator</strong>: the component that drives a multi-party transaction protocol. This term helps you reason about the behavior instead of treating the component as a black box.</li>
+<li><strong>atomicity</strong>: the property that a transaction is all-or-nothing. This term helps you reason about the behavior instead of treating the component as a black box.</li>
+<li><strong>End-to-end path</strong>: follow a request through the component and back to the user. Each network hop and state change can affect correctness, latency, or recovery.</li>
+</ol>
+
+<h2 id="diagram">A request in motion</h2>
+
+The Archify sequence below shows a typical request path and the key handoff for distributed transactions. Use it to trace who owns each step and where a failure or delay can appear.
+
+<div className="diagram-frame"><iframe className="diagram" src="/diagrams/distributed-transactions.html" title="Distributed transactions request sequence diagram" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- **Trade-off:** Two-phase commit offers atomic decisions but can block when the coordinator or participants fail; asynchronous alternatives trade immediate atomicity for availability.
+- **Common mistake:** Assuming a local database transaction automatically includes remote services.
+- Start with the simplest design that meets the stated workload, then add complexity only when a measured constraint requires it.
+- Define failure behavior explicitly: timeouts, retries, stale data, and partial completion should not be accidental.
+- Observe the user-visible outcome as well as component health; a green process can still return incorrect or unusable results.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[{ "q":"What is the main job of distributed transactions?","options":["a replica kept only for failover and never queried","A distributed transaction coordinates changes across independent data stores so partial completion does not violate a business invariant.","An API gateway is a managed entry point for API clients that can route to services and apply shared policies such as authentication, quotas, and versioning."],"answer":1,"why":"A distributed transaction coordinates changes across independent data stores so partial completion does not violate a business invariant." },{ "q":"In this lesson, what does “two-phase commit” mean?","options":["a coordinator asks participants to prepare, then commit or abort","a top-level container for objects and access policy","an index used to sort rows in one relational table"],"answer":0,"why":"a coordinator asks participants to prepare, then commit or abort" },{ "q":"Which definition best matches “coordinator”?","options":["a maximum allowed amount over a window","a short-lived connection opened separately for each request","the component that drives a multi-party transaction protocol"],"answer":2,"why":"the component that drives a multi-party transaction protocol" },{ "q":"Which trade-off should a designer keep in mind?","options":["an automatic backup that needs no restore procedure","Two-phase commit offers atomic decisions but can block when the coordinator or participants fail; asynchronous alternatives trade immediate atomicity for availability.","Independent scaling and ownership can improve delivery, but network failures, data duplication, and operational complexity grow."],"answer":1,"why":"Two-phase commit offers atomic decisions but can block when the coordinator or participants fail; asynchronous alternatives trade immediate atomicity for availability." },{ "q":"Which mistake should you avoid?","options":["Assuming a local database transaction automatically includes remote services.","Treating GPS coordinates as perfectly current or allowing invalid trip state transitions during retries.","a retry policy that guarantees an operation succeeds"],"answer":0,"why":"Assuming a local database transaction automatically includes remote services." }]} />
+
+<h2 id="practice">Practice</h2>
+
+A checkout reserves stock and charges a card. Identify the failure point that could leave only one action complete.

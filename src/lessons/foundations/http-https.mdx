@@ -1,0 +1,34 @@
+import Quiz from '../../Quiz';
+
+<h2 id="simple-version">The simple version</h2>
+
+HTTP is like a shared order form: it gives the browser and server a predictable way to ask for a page and report what happened. HTTPS is the same conversation carried inside a locked, tamper-evident envelope.
+
+<h2 id="technical-version">Under the hood</h2>
+
+**HTTP (Hypertext Transfer Protocol)** defines a request and response format. A request has a **method** such as `GET`, a **path** such as `/books/7`, **headers** (metadata such as content type), and sometimes a body. The response includes a **status code** and may include a body. For example, `200` means success, `404` means not found, and `500` means a server error.
+
+**HTTPS** is HTTP protected by **TLS (Transport Layer Security)**. TLS encrypts data in transit, checks that the server presents a certificate for the requested name, and helps detect tampering. Encryption in transit protects the network conversation; it does not validate the application’s business logic or protect data after it reaches the server.
+
+<div id="diagram" className="diagram-frame"><iframe className="diagram" src="/diagrams/http-https.html" title="HTTP request and HTTPS protected response" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- HTTPS adds connection setup and encryption work, but modern systems commonly reuse secure connections. Avoid treating encryption as optional for private or sensitive traffic.
+- A successful HTTP status does not guarantee the user’s goal succeeded; inspect the response and application-level result.
+- HTTP is stateless by default: each request carries what the server needs to interpret it. Cookies or tokens can help an application maintain a user session.
+- HTTPS protects data between the client and the TLS endpoint. It does not automatically encrypt every internal hop after a load balancer.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'What does HTTP define?', options: ['A request and response format', 'A way to assign memory to a process', 'A DNS cache lifetime'], answer: 0, why: 'HTTP describes how clients ask for web resources and how servers respond.' },
+  { q: 'What does an HTTP 404 usually mean?', options: ['The requested resource was not found', 'The request is encrypted', 'The server is healthy'], answer: 0, why: '404 is the common “not found” status.' },
+  { q: 'What does TLS add to HTTPS?', options: ['Encryption and connection authentication', 'More database rows', 'A new URL path'], answer: 0, why: 'TLS protects the connection and helps verify the server identity.' },
+  { q: 'Does HTTPS guarantee that an application is bug-free?', options: ['No; it protects the connection, not application correctness', 'Yes, always', 'Only for GET requests'], answer: 0, why: 'Encryption does not ensure the server’s logic or data is correct.' },
+  { q: 'What is an HTTP header?', options: ['Request or response metadata', 'A server’s physical address', 'A saved web page'], answer: 0, why: 'Headers carry metadata such as content type and authentication details.' },
+]} />
+
+<h2 id="practice">Practice</h2>
+
+In your browser’s Network panel, choose a request and note its method, path, status code, and one header. Explain in your own words what each tells you.

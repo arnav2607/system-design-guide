@@ -1,0 +1,35 @@
+import Quiz from '../../Quiz';
+
+<h2 id="simple-version">The simple version</h2>
+
+Before moving house, you estimate how many boxes you need. You do not count every sock; you estimate by room, check a few boxes, and leave a margin. System design estimation works the same way: use simple assumptions to find the scale of the problem before choosing a design.
+
+<h2 id="technical-version">Under the hood</h2>
+
+**Back-of-the-envelope estimation** is quick arithmetic that approximates a system’s demand. Start with an explicit assumption, multiply through the workflow, and keep the units visible. **QPS (queries per second)** is a common measure of request rate. **Peak-to-average ratio** describes how much busier a peak period is than average.
+
+For storage, estimate `items × bytes per item × retention period`. For traffic, estimate `requests per user × active users ÷ seconds in the period`. For average QPS, a day has 86,400 seconds; then apply a peak factor if demand is uneven. These are rough estimates, not measurements, so present a range when assumptions are uncertain.
+
+<div id="diagram" className="diagram-frame"><iframe className="diagram" src="/diagrams/estimation.html" title="Turning product assumptions into traffic and storage estimates" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- State the assumptions before calculating. Hidden assumptions make numbers hard to challenge or update.
+- Keep units attached to each number. Mixing daily requests and seconds can create errors by orders of magnitude.
+- Separate average demand from peak demand; a system is usually sized for bursts and headroom, not just the daily mean.
+- Use powers of ten and round sensibly. The goal is a useful design decision, not false precision.
+- Sanity-check the result against another route or a range. A rough answer should show what would change if an assumption doubled.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'What is the purpose of a back-of-the-envelope estimate?', options: ['Understand the rough scale using clear assumptions', 'Predict every request exactly', 'Avoid learning the workload'], answer: 0, why: 'A rough estimate helps make early design decisions and identify bottlenecks.' },
+  { q: 'What does QPS mean?', options: ['Queries per second', 'Quality per storage', 'Queues per server'], answer: 0, why: 'QPS is a request-rate measure.' },
+  { q: 'How many seconds are in a day, approximately?', options: ['86,400', '8,640', '864'], answer: 0, why: '24 × 60 × 60 = 86,400 seconds.' },
+  { q: 'Why estimate peak demand separately?', options: ['Traffic can be uneven over time', 'Average QPS is always zero', 'Storage uses no units'], answer: 0, why: 'Spikes can be much higher than an average across a day.' },
+  { q: 'Why should an estimate keep its units?', options: ['Units help catch conversion errors', 'Units make assumptions unnecessary', 'Units guarantee exactness'], answer: 0, why: 'Tracking users, requests, bytes, and seconds prevents mistakes.' },
+]} />
+
+<h2 id="practice">Practice</h2>
+
+Estimate average QPS for a service with 100,000 daily active users who each make 20 requests per day. Then assume the busiest hour is four times the daily average rate. Show the arithmetic and units. Treat these inputs as illustrative, not measured.

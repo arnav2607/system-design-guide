@@ -1,0 +1,38 @@
+import Quiz from '../../Quiz';
+
+<h2 id="simple-version">The simple version</h2>
+
+Designing a system is like planning a small library. First decide what people need to do: find books, borrow them, and return them. Then decide what records to keep, where they live, and what happens when a shelf or computer is unavailable. System design is the same kind of planning for software: choose the parts and rules that let a product meet its goals.
+
+<h2 id="technical-version">Under the hood</h2>
+
+A **system** is a set of parts that work together to provide a capability. A **requirement** describes what it must do or how well it must do it. Functional requirements describe behavior (“a reader can borrow a book”); non-functional requirements describe qualities or limits (“search results should appear within a second”). An **interface** is the agreed way one part asks another part to do work.
+
+System design makes those requirements concrete. It identifies the main components, the data they own, their interfaces, and how requests and failures move through the whole product. A **trade-off** is a choice where improving one quality can make another worse: keeping extra copies can improve availability while increasing cost and coordination work.
+
+<h2 id="diagram">A design takes shape</h2>
+
+This example maps a simple library service from a reader’s goal to its main software parts. It is a teaching model; a real design depends on its requirements.
+
+<div id="diagram" className="diagram-frame"><iframe className="diagram" src="/diagrams/system-design.html" title="A simple system design for a library service" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- Start with the user’s needs and expected workload. Choosing databases and cloud products before that can add complexity without solving a real problem.
+- There is rarely one universally best design. A personal notebook app and a global payment service have different constraints.
+- Keep diagrams at the level of the question. A high-level design should show key responsibilities and important paths, not every class or button.
+- Treat failure, privacy, and operating cost as design concerns from the beginning, not chores for later.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'What is system design?', options: ['Planning how software parts meet product goals', 'Writing only the screen colors', 'Choosing a programming language before knowing the problem'], answer: 0, why: 'System design connects requirements to components, data, interfaces, and trade-offs.' },
+  { q: 'Which is a functional requirement?', options: ['A user can search for a book', 'The service costs less than $20', 'The page should feel fast'], answer: 0, why: 'It describes behavior the product must provide.' },
+  { q: 'What does a non-functional requirement describe?', options: ['A quality or constraint', 'A database row', 'A button label'], answer: 0, why: 'Examples include latency, availability, privacy, and cost limits.' },
+  { q: 'What is an interface?', options: ['An agreed way for parts to communicate', 'A server room', 'A copy of the database'], answer: 0, why: 'Interfaces define how components request and return work.' },
+  { q: 'Why are trade-offs part of design?', options: ['Improving one quality may affect another', 'Every system needs the same components', 'They remove the need for requirements'], answer: 0, why: 'Design choices balance qualities such as speed, cost, and resilience.' },
+]} />
+
+<h2 id="practice">Practice</h2>
+
+Choose a familiar app. Write down one thing a user needs it to do, one quality it should provide (for example, privacy or speed), and one limit it might face. Sketch three parts that could work together to meet those needs.

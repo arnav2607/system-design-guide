@@ -1,0 +1,34 @@
+import Quiz from '../../Quiz';
+
+<h2 id="simple-version">The simple version</h2>
+
+TCP is like sending a tracked parcel: missing pieces are noticed and resent, and pages stay in order. UDP is more like a quick announcement over a speaker: the sender sends a packet without waiting for proof that it arrived. The right choice depends on what the application needs.
+
+<h2 id="technical-version">Under the hood</h2>
+
+**TCP (Transmission Control Protocol)** provides a reliable, ordered **byte stream** between two endpoints. It detects loss, retransmits data, and controls how much data is sent. Applications do not see individual TCP packets as messages; they read a stream of bytes.
+
+**UDP (User Datagram Protocol)** sends independent **datagrams**. It has no built-in guarantee of delivery, ordering, or retransmission. Applications choose whether to add those behaviors. A **port** helps a computer deliver incoming traffic to the correct application. **QUIC**, used by HTTP/3, runs over UDP and adds connection features such as reliable streams at the application-protocol layer.
+
+<div id="diagram" className="diagram-frame"><iframe className="diagram" src="/diagrams/tcp-udp.html" title="Reliable TCP stream compared with UDP datagrams" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- TCP is useful when missing or reordered data would be a problem. It does extra work to provide those guarantees.
+- UDP is useful when the application values timely delivery or wants to define its own recovery behavior. UDP does not make an application reliable by itself.
+- “UDP is always faster” is too simple. Network loss, congestion, protocol behavior, and application needs all affect performance.
+- The browser’s HTTP/3 traffic uses QUIC over UDP, but QUIC implements reliability and ordering above UDP; it is not just an unreliable web request.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'What does TCP provide?', options: ['Reliable, ordered byte delivery', 'A hostname-to-address lookup', 'A web page layout'], answer: 0, why: 'TCP handles retransmission and ordered delivery for the application.' },
+  { q: 'What does UDP guarantee?', options: ['No built-in delivery or ordering guarantee', 'Every packet arrives in order', 'Every request is encrypted'], answer: 0, why: 'UDP sends datagrams without TCP-style reliability guarantees.' },
+  { q: 'What is a port used for?', options: ['Direct traffic to an application on a host', 'Name a web domain', 'Compress a response'], answer: 0, why: 'Ports help the operating system deliver traffic to the right program.' },
+  { q: 'Can an application add reliability over UDP?', options: ['Yes', 'No, UDP prevents it', 'Only by using DNS'], answer: 0, why: 'Protocols such as QUIC implement reliability above UDP.' },
+  { q: 'Why is “UDP is always faster” misleading?', options: ['The workload and network conditions matter', 'UDP cannot send data', 'TCP has no overhead'], answer: 0, why: 'Performance depends on loss, congestion, recovery, and what the application needs.' },
+]} />
+
+<h2 id="practice">Practice</h2>
+
+Pick a live voice call and a large file download. For each, decide whether missing data or late data is more troublesome. Explain why reliable ordering suits one case and timely delivery may matter more in the other.

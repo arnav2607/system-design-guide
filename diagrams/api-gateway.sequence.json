@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "API gateway — request path",
+    "output": "public/diagrams/api-gateway.html",
+    "locale": "en",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "user or caller"
+    },
+    {
+      "id": "edge",
+      "type": "frontend",
+      "label": "Entry point",
+      "sublabel": "request boundary"
+    },
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "System",
+      "sublabel": "API gateway"
+    },
+    {
+      "id": "state",
+      "type": "database",
+      "label": "State / dependency",
+      "sublabel": "durable or shared"
+    }
+  ],
+  "messages": [
+    {
+      "id": "request",
+      "from": "client",
+      "to": "edge",
+      "y": 160,
+      "label": "make request",
+      "variant": "default"
+    },
+    {
+      "id": "route",
+      "from": "edge",
+      "to": "service",
+      "y": 190,
+      "label": "validate and route",
+      "variant": "emphasis"
+    },
+    {
+      "id": "operation",
+      "from": "service",
+      "to": "state",
+      "y": 225,
+      "label": "apply api gateway rule",
+      "variant": "default"
+    },
+    {
+      "id": "result",
+      "from": "state",
+      "to": "service",
+      "y": 260,
+      "label": "state or result",
+      "variant": "return"
+    },
+    {
+      "id": "response",
+      "from": "service",
+      "to": "edge",
+      "y": 295,
+      "label": "return outcome",
+      "variant": "return"
+    },
+    {
+      "id": "reply",
+      "from": "edge",
+      "to": "client",
+      "y": 325,
+      "label": "response",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "edge",
+      "from": 185,
+      "to": 330,
+      "type": "frontend"
+    },
+    {
+      "participant": "service",
+      "from": 205,
+      "to": 300,
+      "type": "backend"
+    },
+    {
+      "participant": "state",
+      "from": 220,
+      "to": 265,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Follow the handoff",
+      "items": [
+        "An API gateway is a managed entry point for API clients that can route to services and apply shared policies such as authentication, quotas, and versioning.",
+        "choosing a destination service from a request path or attribute",
+        "Map `/users` and `/orders` to separate services. Decide which checks belong at the gateway and which belong in"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Design attention",
+      "items": [
+        "A gateway simplifies clients and centralizes controls, but can accumulate business logic and become a bottleneck or team dependency.",
+        "Putting core domain decisions in the gateway until it becomes a second monolith.",
+        "Trace failure behavior and user-visible outcome"
+      ]
+    }
+  ]
+}

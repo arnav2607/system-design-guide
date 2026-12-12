@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": { "title": "A Client Requests Work from a Server", "locale": "en", "output": "public/diagrams/client-server.html", "quality_profile": "showcase" },
+  "participants": [
+    { "id": "client", "type": "frontend", "label": "Client", "sublabel": "browser or app" },
+    { "id": "server", "type": "backend", "label": "Server", "sublabel": "handles request" },
+    { "id": "db", "type": "database", "label": "Database", "sublabel": "saved information" }
+  ],
+  "messages": [
+    { "id": "request", "from": "client", "to": "server", "y": 170, "label": "GET /weather", "variant": "emphasis" },
+    { "id": "read", "from": "server", "to": "db", "y": 210, "label": "Read forecast" },
+    { "id": "data", "from": "db", "to": "server", "y": 245, "label": "Forecast data", "variant": "return" },
+    { "id": "response", "from": "server", "to": "client", "y": 285, "label": "200 + forecast", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "client", "from": 165, "to": 292, "type": "frontend" },
+    { "participant": "server", "from": 170, "to": 288, "type": "backend" },
+    { "participant": "db", "from": 205, "to": 250, "type": "database" }
+  ],
+  "cards": [{ "dot": "cyan", "title": "Roles", "items": ["The client starts the interaction.", "The server validates and handles the request.", "The database is optional; some requests need no stored data."] }]
+}

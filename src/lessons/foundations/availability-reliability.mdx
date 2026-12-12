@@ -1,0 +1,35 @@
+import Quiz from '../../Quiz';
+
+<h2 id="simple-version">The simple version</h2>
+
+For a café, **availability** asks whether the door is open when you arrive. **Reliability** asks whether the café keeps getting your order right and can recover when something goes wrong. A service can be open but unreliable, or work correctly most of the time but be temporarily unavailable.
+
+<h2 id="technical-version">Under the hood</h2>
+
+**Availability** is the fraction of time a service can successfully serve requests. Over a period, a simple estimate is successful time divided by total time. **Reliability** describes how consistently a system performs its intended function over time, including how it handles faults and recovery. They overlap, but availability is not a complete measure of correctness.
+
+A **failure** is a component’s inability to provide its expected behavior. **Redundancy** means keeping extra capacity or copies so one failure does not stop the whole service. A **health check** tests whether a component can currently serve work. A **single point of failure** is one component whose failure can stop the service.
+
+<div id="diagram" className="diagram-frame"><iframe className="diagram" src="/diagrams/availability-reliability.html" title="Failing over from an unhealthy server to a healthy one" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- Two copies help only if they do not share the same failure cause. Two servers in one power zone can both lose power.
+- Retries can recover from a brief error, but too many retries can overload an already struggling service.
+- Measure successful user outcomes, not only whether a process is running. A healthy server that returns incorrect data is not a reliable product.
+- Higher availability can require more machines, testing, and operational work. Pick a target that matches user needs and cost.
+- Availability measured over a short window can hide longer outages; always state the time period and success definition.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'What does availability describe?', options: ['Whether a service can successfully serve over time', 'How many lines of code it has', 'Whether every response is correct'], answer: 0, why: 'Availability is about being able to serve, often expressed as a fraction of time.' },
+  { q: 'What does reliability add to the picture?', options: ['Consistent correct behavior and recovery', 'Only the server’s brand', 'The website domain name'], answer: 0, why: 'Reliability asks whether the system keeps performing its intended function.' },
+  { q: 'What is redundancy?', options: ['Extra capacity or copies to tolerate failures', 'Removing all backups', 'A method to shrink JSON'], answer: 0, why: 'Redundant components can keep service available when one fails.' },
+  { q: 'Why might two servers fail at once?', options: ['They share a power or network failure', 'They have different names', 'They respond to HTTP'], answer: 0, why: 'A shared failure cause defeats simple redundancy.' },
+  { q: 'What can happen with aggressive retries?', options: ['They can increase load during an outage', 'They guarantee every request succeeds', 'They reduce user demand'], answer: 0, why: 'Retries add work to a system that may already be overloaded.' },
+]} />
+
+<h2 id="practice">Practice</h2>
+
+Design a simple service with two web servers. Mark one failure that redundancy can handle and one shared failure that could still take both servers offline. Describe one safe retry rule for a temporary error.

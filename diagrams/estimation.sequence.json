@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": { "title": "Estimate Requests per Second", "locale": "en", "output": "public/diagrams/estimation.html", "quality_profile": "showcase" },
+  "participants": [
+    { "id": "designer", "type": "external", "label": "Designer", "sublabel": "states assumptions" },
+    { "id": "inputs", "type": "backend", "label": "Workload", "sublabel": "illustrative numbers" },
+    { "id": "math", "type": "cloud", "label": "Estimate", "sublabel": "keep units visible" },
+    { "id": "capacity", "type": "backend", "label": "Capacity plan", "sublabel": "average + peak" }
+  ],
+  "messages": [
+    { "id": "users", "from": "designer", "to": "inputs", "y": 170, "label": "100,000 daily users" },
+    { "id": "requests", "from": "inputs", "to": "math", "y": 205, "label": "20 requests / user / day", "variant": "emphasis" },
+    { "id": "daily", "from": "math", "to": "designer", "y": 240, "label": "2,000,000 requests / day", "variant": "return" },
+    { "id": "average", "from": "designer", "to": "math", "y": 275, "label": "Divide by 86,400 seconds" },
+    { "id": "qps", "from": "math", "to": "capacity", "y": 310, "label": "≈23 average requests / sec", "variant": "emphasis" },
+    { "id": "peak", "from": "capacity", "to": "designer", "y": 345, "label": "4× peak ≈92 requests / sec", "variant": "return" }
+  ],
+  "cards": [{ "dot": "amber", "title": "Illustrative estimate", "items": ["Inputs are examples, not measured product traffic.", "Average QPS ≈ daily requests ÷ 86,400.", "A peak factor gives a rough busy-period target.", "Recalculate when any assumption changes."] }]
+}

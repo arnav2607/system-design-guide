@@ -1,0 +1,40 @@
+import Quiz from '../../Quiz';
+
+<h2 id="simple-version">The simple version</h2>
+
+An airport information desk checks a traveler once, then directs them to the right airline counter.
+
+<h2 id="technical-version">Under the hood</h2>
+
+An API gateway is a managed entry point for API clients that can route to services and apply shared policies such as authentication, quotas, and versioning.
+
+**routing** means choosing a destination service from a request path or attribute. **cross-cutting concern** means a policy such as authentication needed by many API routes. **backend-for-frontend** means a gateway tailored to the needs of one client type. The key design question is which workload, failure mode, or user expectation this component needs to support. Begin with a clear contract between the caller and the component; then measure the behavior under realistic load.
+
+<ol>
+<li><strong>routing</strong>: choosing a destination service from a request path or attribute. This term helps you reason about the behavior instead of treating the component as a black box.</li>
+<li><strong>cross-cutting concern</strong>: a policy such as authentication needed by many API routes. This term helps you reason about the behavior instead of treating the component as a black box.</li>
+<li><strong>backend-for-frontend</strong>: a gateway tailored to the needs of one client type. This term helps you reason about the behavior instead of treating the component as a black box.</li>
+<li><strong>End-to-end path</strong>: follow a request through the component and back to the user. Each network hop and state change can affect correctness, latency, or recovery.</li>
+</ol>
+
+<h2 id="diagram">A request in motion</h2>
+
+The Archify sequence below shows a typical request path and the key handoff for api gateway. Use it to trace who owns each step and where a failure or delay can appear.
+
+<div className="diagram-frame"><iframe className="diagram" src="/diagrams/api-gateway.html" title="API gateway request sequence diagram" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- **Trade-off:** A gateway simplifies clients and centralizes controls, but can accumulate business logic and become a bottleneck or team dependency.
+- **Common mistake:** Putting core domain decisions in the gateway until it becomes a second monolith.
+- Start with the simplest design that meets the stated workload, then add complexity only when a measured constraint requires it.
+- Define failure behavior explicitly: timeouts, retries, stale data, and partial completion should not be accidental.
+- Observe the user-visible outcome as well as component health; a green process can still return incorrect or unusable results.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[{ "q":"What is the main job of api gateway?","options":["An API gateway is a managed entry point for API clients that can route to services and apply shared policies such as authentication, quotas, and versioning.","Object storage keeps immutable or replaceable blobs in buckets under keys, with metadata and APIs for retrieval rather than database-style row queries.","a replica kept only for failover and never queried"],"answer":0,"why":"An API gateway is a managed entry point for API clients that can route to services and apply shared policies such as authentication, quotas, and versioning." },{ "q":"In this lesson, what does “routing” mean?","options":["operations appear in one real-time order consistent with completion","an index used to sort rows in one relational table","choosing a destination service from a request path or attribute"],"answer":2,"why":"choosing a destination service from a request path or attribute" },{ "q":"Which definition best matches “cross-cutting concern”?","options":["a short-lived connection opened separately for each request","a policy such as authentication needed by many API routes","a cap on retry traffic to protect the system"],"answer":1,"why":"a policy such as authentication needed by many API routes" },{ "q":"Which trade-off should a designer keep in mind?","options":["A gateway simplifies clients and centralizes controls, but can accumulate business logic and become a bottleneck or team dependency.","Limits protect shared capacity and enable fair use, but distributed counters, burst policy, and client identification affect accuracy.","an automatic backup that needs no restore procedure"],"answer":0,"why":"A gateway simplifies clients and centralizes controls, but can accumulate business logic and become a bottleneck or team dependency." },{ "q":"Which mistake should you avoid?","options":["Putting core domain decisions in the gateway until it becomes a second monolith.","a retry policy that guarantees an operation succeeds","Putting core domain decisions in the gateway until it becomes a second monolith."],"answer":0,"why":"Putting core domain decisions in the gateway until it becomes a second monolith." }]} />
+
+<h2 id="practice">Practice</h2>
+
+Map `/users` and `/orders` to separate services. Decide which checks belong at the gateway and which belong inside each service.

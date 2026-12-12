@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": { "title": "Latency and Throughput Under Load", "locale": "en", "output": "public/diagrams/latency-throughput.html", "quality_profile": "showcase" },
+  "participants": [
+    { "id": "fast", "type": "external", "label": "Client A", "sublabel": "request 1" },
+    { "id": "queue", "type": "messagebus", "label": "Queue", "sublabel": "waiting work" },
+    { "id": "server", "type": "backend", "label": "Service", "sublabel": "fixed capacity" },
+    { "id": "slow", "type": "external", "label": "Client B", "sublabel": "request 2" }
+  ],
+  "messages": [
+    { "id": "first", "from": "fast", "to": "server", "y": 170, "label": "Request A", "variant": "emphasis" },
+    { "id": "second", "from": "slow", "to": "queue", "y": 205, "label": "Request B arrives" },
+    { "id": "wait", "from": "queue", "to": "server", "y": 245, "label": "Wait for capacity" },
+    { "id": "done-a", "from": "server", "to": "fast", "y": 280, "label": "A completes", "variant": "return" },
+    { "id": "done-b", "from": "server", "to": "slow", "y": 315, "label": "B completes", "variant": "return" }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Latency", "items": ["Elapsed time for one request.", "Includes time waiting in a queue.", "p95 describes the slow end of most requests."] },
+    { "dot": "emerald", "title": "Throughput", "items": ["Completed requests per second.", "Capacity limits throughput.", "Queueing can raise latency when arrivals exceed capacity."] }
+  ]
+}

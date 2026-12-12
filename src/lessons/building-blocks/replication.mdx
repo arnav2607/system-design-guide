@@ -1,0 +1,40 @@
+import Quiz from '../../Quiz';
+
+<h2 id="simple-version">The simple version</h2>
+
+A shop keeps copies of its inventory ledger at two branches so a branch can continue serving customers if the main office is unreachable.
+
+<h2 id="technical-version">Under the hood</h2>
+
+Replication copies data from a leader or peer to other nodes to improve read capacity, locality, and recovery options.
+
+**leader-follower** means a pattern where one node accepts writes and followers copy its changes. **replication lag** means the delay before a replica has applied a recent write. **failover** means promoting or routing to another node when the current leader fails. The key design question is which workload, failure mode, or user expectation this component needs to support. Begin with a clear contract between the caller and the component; then measure the behavior under realistic load.
+
+<ol>
+<li><strong>leader-follower</strong>: a pattern where one node accepts writes and followers copy its changes. This term helps you reason about the behavior instead of treating the component as a black box.</li>
+<li><strong>replication lag</strong>: the delay before a replica has applied a recent write. This term helps you reason about the behavior instead of treating the component as a black box.</li>
+<li><strong>failover</strong>: promoting or routing to another node when the current leader fails. This term helps you reason about the behavior instead of treating the component as a black box.</li>
+<li><strong>End-to-end path</strong>: follow a request through the component and back to the user. Each network hop and state change can affect correctness, latency, or recovery.</li>
+</ol>
+
+<h2 id="diagram">A request in motion</h2>
+
+The Archify sequence below shows a typical request path and the key handoff for replication. Use it to trace who owns each step and where a failure or delay can appear.
+
+<div className="diagram-frame"><iframe className="diagram" src="/diagrams/replication.html" title="Replication request sequence diagram" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- **Trade-off:** Replicas can scale reads and improve recovery, but lag can produce stale reads and failover can lose or conflict with recent writes.
+- **Common mistake:** Reading immediately from a lagging replica after a write when the user expects read-your-writes behavior.
+- Start with the simplest design that meets the stated workload, then add complexity only when a measured constraint requires it.
+- Define failure behavior explicitly: timeouts, retries, stale data, and partial completion should not be accidental.
+- Observe the user-visible outcome as well as component health; a green process can still return incorrect or unusable results.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[{ "q":"What is the main job of replication?","options":["a replica kept only for failover and never queried","Replication copies data from a leader or peer to other nodes to improve read capacity, locality, and recovery options.","An API gateway is a managed entry point for API clients that can route to services and apply shared policies such as authentication, quotas, and versioning."],"answer":1,"why":"Replication copies data from a leader or peer to other nodes to improve read capacity, locality, and recovery options." },{ "q":"In this lesson, what does “leader-follower” mean?","options":["a pattern where one node accepts writes and followers copy its changes","a maximum allowed amount over a window","an index used to sort rows in one relational table"],"answer":0,"why":"a pattern where one node accepts writes and followers copy its changes" },{ "q":"Which definition best matches “replication lag”?","options":["choosing a driver based on distance, availability, and policy","a short-lived connection opened separately for each request","the delay before a replica has applied a recent write"],"answer":2,"why":"the delay before a replica has applied a recent write" },{ "q":"Which trade-off should a designer keep in mind?","options":["an automatic backup that needs no restore procedure","Replicas can scale reads and improve recovery, but lag can produce stale reads and failover can lose or conflict with recent writes.","Independent scaling and ownership can improve delivery, but network failures, data duplication, and operational complexity grow."],"answer":1,"why":"Replicas can scale reads and improve recovery, but lag can produce stale reads and failover can lose or conflict with recent writes." },{ "q":"Which mistake should you avoid?","options":["Reading immediately from a lagging replica after a write when the user expects read-your-writes behavior.","Treating GPS coordinates as perfectly current or allowing invalid trip state transitions during retries.","a retry policy that guarantees an operation succeeds"],"answer":0,"why":"Reading immediately from a lagging replica after a write when the user expects read-your-writes behavior." }]} />
+
+<h2 id="practice">Practice</h2>
+
+For a profile update, decide whether the next read can use a replica. Describe a routing rule that preserves read-your-writes.

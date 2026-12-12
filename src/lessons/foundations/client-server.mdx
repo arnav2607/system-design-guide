@@ -1,0 +1,34 @@
+import Quiz from '../../Quiz';
+
+<h2 id="simple-version">The simple version</h2>
+
+Think of ordering at a café. You are the **client**: you ask for a drink. The counter staff receives the request, asks the kitchen to prepare it, and returns the drink. In software, a browser or mobile app makes a request; a server receives it, does work, and sends a response.
+
+<h2 id="technical-version">Under the hood</h2>
+
+A **client** starts a request for a service. A **server** is a program that waits for requests and responds; it can run on a machine in a data center or in the cloud. “Client” and “server” describe roles, not necessarily two physical computers: one machine can run both roles for different interactions.
+
+A typical web path is: the browser sends an **HTTP request**; server code checks it, may read a **database** (organized persistent storage), and returns a **response** with a status and data. The client decides how to display that result. A **network** is the collection of links and devices that carry data between endpoints.
+
+<div id="diagram" className="diagram-frame"><iframe className="diagram" src="/diagrams/client-server.html" title="Client, server, and database request" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- A thin client is easier to update centrally, but depends more on a reachable server. A richer client can work offline, but must manage more logic and updates.
+- The server should validate requests; a client can be modified or send unexpected data.
+- A server is software, not always one computer. One application may run on many machines behind a load balancer.
+- A client request can fail or take time. Show clear loading, retry, and error states instead of assuming every response arrives instantly.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'Which part usually begins a client-server request?', options: ['The client', 'The database', 'The network cable'], answer: 0, why: 'The client asks the server for work or information.' },
+  { q: 'What is a server?', options: ['A program that waits for requests and responds', 'Always a single physical machine', 'Only a place to store images'], answer: 0, why: 'Server describes a role; it may run on one or many machines.' },
+  { q: 'What might a server use a database for?', options: ['Finding saved user or product data', 'Drawing the client screen', 'Assigning a DNS name'], answer: 0, why: 'Databases store and retrieve application data.' },
+  { q: 'Why validate a request on the server?', options: ['Clients can send incorrect or unexpected input', 'It makes DNS unnecessary', 'It replaces the response'], answer: 0, why: 'The server must enforce its own rules even if the client also checks.' },
+  { q: 'Can one computer run both client and server programs?', options: ['Yes; these are software roles', 'No; they must be different buildings', 'Only when offline'], answer: 0, why: 'A machine can host programs that act in either role.' },
+]} />
+
+<h2 id="practice">Practice</h2>
+
+Draw the request path when you open a weather app: name the client, server, and any data store it might use. Add one sentence describing what the server does before replying.

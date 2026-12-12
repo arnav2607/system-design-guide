@@ -1,0 +1,40 @@
+import Quiz from '../../Quiz';
+
+<h2 id="simple-version">The simple version</h2>
+
+A library stores books separately from its catalog and gives a visitor a time-limited checkout slip.
+
+<h2 id="technical-version">Under the hood</h2>
+
+A file service stores bytes in object storage, keeps ownership and metadata in a database, and grants scoped access through authenticated APIs or temporary URLs.
+
+**metadata** means descriptive fields such as owner, size, media type, and upload state. **multipart upload** means uploading a large object in independent parts that can be retried. **signed URL** means a time-limited capability granting a specific object action. The key design question is which workload, failure mode, or user expectation this component needs to support. Begin with a clear contract between the caller and the component; then measure the behavior under realistic load.
+
+<ol>
+<li><strong>metadata</strong>: descriptive fields such as owner, size, media type, and upload state. This term helps you reason about the behavior instead of treating the component as a black box.</li>
+<li><strong>multipart upload</strong>: uploading a large object in independent parts that can be retried. This term helps you reason about the behavior instead of treating the component as a black box.</li>
+<li><strong>signed URL</strong>: a time-limited capability granting a specific object action. This term helps you reason about the behavior instead of treating the component as a black box.</li>
+<li><strong>End-to-end path</strong>: follow a request through the component and back to the user. Each network hop and state change can affect correctness, latency, or recovery.</li>
+</ol>
+
+<h2 id="diagram">A request in motion</h2>
+
+The Archify sequence below shows a typical request path and the key handoff for file storage and sharing. Use it to trace who owns each step and where a failure or delay can appear.
+
+<div className="diagram-frame"><iframe className="diagram" src="/diagrams/file-storage-and-sharing.html" title="File storage and sharing request sequence diagram" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- **Trade-off:** Separating metadata from file bytes scales well, but consistency, scanning, sharing permissions, and orphan cleanup need careful design.
+- **Common mistake:** Trusting the filename or client-reported content type as proof that an uploaded file is safe.
+- Start with the simplest design that meets the stated workload, then add complexity only when a measured constraint requires it.
+- Define failure behavior explicitly: timeouts, retries, stale data, and partial completion should not be accidental.
+- Observe the user-visible outcome as well as component health; a green process can still return incorrect or unusable results.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[{ "q":"What is the main job of file storage and sharing?","options":["A file service stores bytes in object storage, keeps ownership and metadata in a database, and grants scoped access through authenticated APIs or temporary URLs.","Object storage keeps immutable or replaceable blobs in buckets under keys, with metadata and APIs for retrieval rather than database-style row queries.","a replica kept only for failover and never queried"],"answer":0,"why":"A file service stores bytes in object storage, keeps ownership and metadata in a database, and grants scoped access through authenticated APIs or temporary URLs." },{ "q":"In this lesson, what does “metadata” mean?","options":["operations appear in one real-time order consistent with completion","an index used to sort rows in one relational table","descriptive fields such as owner, size, media type, and upload state"],"answer":2,"why":"descriptive fields such as owner, size, media type, and upload state" },{ "q":"Which definition best matches “multipart upload”?","options":["a short-lived connection opened separately for each request","uploading a large object in independent parts that can be retried","a cap on retry traffic to protect the system"],"answer":1,"why":"uploading a large object in independent parts that can be retried" },{ "q":"Which trade-off should a designer keep in mind?","options":["Separating metadata from file bytes scales well, but consistency, scanning, sharing permissions, and orphan cleanup need careful design.","Limits protect shared capacity and enable fair use, but distributed counters, burst policy, and client identification affect accuracy.","an automatic backup that needs no restore procedure"],"answer":0,"why":"Separating metadata from file bytes scales well, but consistency, scanning, sharing permissions, and orphan cleanup need careful design." },{ "q":"Which mistake should you avoid?","options":["Putting core domain decisions in the gateway until it becomes a second monolith.","a retry policy that guarantees an operation succeeds","Trusting the filename or client-reported content type as proof that an uploaded file is safe."],"answer":2,"why":"Trusting the filename or client-reported content type as proof that an uploaded file is safe." }]} />
+
+<h2 id="practice">Practice</h2>
+
+Design upload, virus-scan, download, and share-link flows for a private document.

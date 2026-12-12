@@ -1,0 +1,40 @@
+import Quiz from '../../Quiz';
+
+<h2 id="simple-version">The simple version</h2>
+
+Before building a house, an architect asks who will use it, how many people, what the site allows, and which decisions matter most.
+
+<h2 id="technical-version">Under the hood</h2>
+
+A strong interview answer clarifies requirements, estimates scale, defines APIs and data, sketches a simple architecture, then tests bottlenecks and trade-offs.
+
+**functional requirement** means a capability the system must provide. **non-functional requirement** means a quality target such as latency, availability, or security. **bottleneck** means the resource that limits throughput or response time. The key design question is which workload, failure mode, or user expectation this component needs to support. Begin with a clear contract between the caller and the component; then measure the behavior under realistic load.
+
+<ol>
+<li><strong>functional requirement</strong>: a capability the system must provide. This term helps you reason about the behavior instead of treating the component as a black box.</li>
+<li><strong>non-functional requirement</strong>: a quality target such as latency, availability, or security. This term helps you reason about the behavior instead of treating the component as a black box.</li>
+<li><strong>bottleneck</strong>: the resource that limits throughput or response time. This term helps you reason about the behavior instead of treating the component as a black box.</li>
+<li><strong>End-to-end path</strong>: follow a request through the component and back to the user. Each network hop and state change can affect correctness, latency, or recovery.</li>
+</ol>
+
+<h2 id="diagram">A request in motion</h2>
+
+The Archify sequence below shows a typical request path and the key handoff for system design interview framework. Use it to trace who owns each step and where a failure or delay can appear.
+
+<div className="diagram-frame"><iframe className="diagram" src="/diagrams/system-design-interview-framework.html" title="System design interview framework request sequence diagram" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- **Trade-off:** A structured answer prevents premature detail, but the framework must adapt to interviewer signals and time rather than becoming a script.
+- **Common mistake:** Starting with favorite technologies before clarifying workload, constraints, and success criteria.
+- Start with the simplest design that meets the stated workload, then add complexity only when a measured constraint requires it.
+- Define failure behavior explicitly: timeouts, retries, stale data, and partial completion should not be accidental.
+- Observe the user-visible outcome as well as component health; a green process can still return incorrect or unusable results.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[{ "q":"What is the main job of system design interview framework?","options":["a replica kept only for failover and never queried","A strong interview answer clarifies requirements, estimates scale, defines APIs and data, sketches a simple architecture, then tests bottlenecks and trade-offs.","A rate limiter tracks requests per identity or resource over time and rejects or delays traffic beyond a defined budget."],"answer":1,"why":"A strong interview answer clarifies requirements, estimates scale, defines APIs and data, sketches a simple architecture, then tests bottlenecks and trade-offs." },{ "q":"In this lesson, what does “functional requirement” mean?","options":["a capability the system must provide","a service can be changed and deployed without coordinating every consumer","an index used to sort rows in one relational table"],"answer":0,"why":"a capability the system must provide" },{ "q":"Which definition best matches “non-functional requirement”?","options":["the fraction of provisioned capacity that is actively used","a short-lived connection opened separately for each request","a quality target such as latency, availability, or security"],"answer":2,"why":"a quality target such as latency, availability, or security" },{ "q":"Which trade-off should a designer keep in mind?","options":["an automatic backup that needs no restore procedure","A structured answer prevents premature detail, but the framework must adapt to interviewer signals and time rather than becoming a script.","Fast local matching improves pickup time, but location freshness, regional partitioning, fairness, and trip-state correctness are difficult."],"answer":1,"why":"A structured answer prevents premature detail, but the framework must adapt to interviewer signals and time rather than becoming a script." },{ "q":"Which mistake should you avoid?","options":["Starting with favorite technologies before clarifying workload, constraints, and success criteria.","Splitting a simple application too early and paying service-operation costs without independent scaling or ownership needs.","a retry policy that guarantees an operation succeeds"],"answer":0,"why":"Starting with favorite technologies before clarifying workload, constraints, and success criteria." }]} />
+
+<h2 id="practice">Practice</h2>
+
+Use the framework to design a photo sharing service in 35 minutes. Write the questions, estimates, API, data model, first diagram, and two bottlenecks.

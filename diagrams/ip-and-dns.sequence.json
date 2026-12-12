@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": { "title": "From a Website Name to an IP Address", "locale": "en", "output": "public/diagrams/ip-and-dns.html", "quality_profile": "showcase" },
+  "participants": [
+    { "id": "browser", "type": "frontend", "label": "Browser", "sublabel": "wants a website" },
+    { "id": "resolver", "type": "cloud", "label": "DNS resolver", "sublabel": "looks up records" },
+    { "id": "network", "type": "cloud", "label": "IP network", "sublabel": "routes packets" },
+    { "id": "server", "type": "backend", "label": "Web server", "sublabel": "destination" }
+  ],
+  "messages": [
+    { "id": "lookup", "from": "browser", "to": "resolver", "y": 170, "label": "Look up example.com", "variant": "emphasis" },
+    { "id": "answer", "from": "resolver", "to": "browser", "y": 200, "label": "A / AAAA record: IP", "variant": "return" },
+    { "id": "packet", "from": "browser", "to": "network", "y": 240, "label": "Send packet to that IP", "variant": "emphasis" },
+    { "id": "deliver", "from": "network", "to": "server", "y": 275, "label": "Route toward destination" },
+    { "id": "reply", "from": "server", "to": "browser", "y": 315, "label": "Web response", "variant": "return" }
+  ],
+  "cards": [{ "dot": "violet", "title": "Two different jobs", "items": ["DNS resolves a name to records.", "IP addresses help route packets to an endpoint.", "The web response travels after the browser connects."] }]
+}

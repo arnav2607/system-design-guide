@@ -1,0 +1,35 @@
+import Quiz from '../../Quiz';
+
+<h2 id="simple-version">The simple version</h2>
+
+A REST-style API is like a library desk with a consistent catalog. You ask for a book, add one, change its details, or remove it using familiar actions. The catalog describes the things (resources); the request says what to do with one.
+
+<h2 id="technical-version">Under the hood</h2>
+
+An **API (Application Programming Interface)** is a contract that lets one program use another. **REST (Representational State Transfer)** is a set of architectural constraints for networked APIs. A **resource** is a named thing such as a book or account. A URI identifies it, for example `/books/42`; a **representation** is the data format sent to describe it, often JSON.
+
+A REST-style API commonly uses HTTP methods: `GET` reads, `POST` creates or starts an operation, `PUT` replaces, `PATCH` changes part, and `DELETE` removes. **Stateless** means each request contains the information needed to interpret it rather than depending on hidden conversation state on the server. **Idempotent** means repeating the same request has the same intended effect as doing it once; `GET` and `PUT` are intended to be idempotent, while `POST` often is not.
+
+<div id="diagram" className="diagram-frame"><iframe className="diagram" src="/diagrams/rest-api.html" title="Client using resource-oriented REST API operations" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- REST provides familiar conventions, but a badly designed REST API can still be confusing. Choose resource names and response shapes carefully.
+- REST is not a wire protocol and does not require JSON; HTTP is commonly used to carry REST-style requests.
+- Don’t use `GET` for actions that change data. Caches, crawlers, and clients assume that GET retrieves information.
+- A `200` response only says the HTTP request succeeded. Return clear statuses and error details that match the operation.
+- Keep authentication and authorization checks on the server; a resource identifier is not proof that a caller may access it.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'What is an API?', options: ['A contract for programs to use one another', 'A particular database engine', 'A network cable'], answer: 0, why: 'An API defines how one program can request another program’s capabilities.' },
+  { q: 'In a REST-style API, what is `/books/42`?', options: ['A URI identifying a book resource', 'A TCP port', 'A DNS record'], answer: 0, why: 'The path identifies a resource, here book 42.' },
+  { q: 'Which HTTP method is commonly used to retrieve a resource?', options: ['GET', 'DELETE', 'PATCH'], answer: 0, why: 'GET is intended to retrieve a representation.' },
+  { q: 'What does idempotent mean?', options: ['Repeating the operation has the same intended effect', 'The response is always JSON', 'The server is always available'], answer: 0, why: 'Idempotency makes safe retries easier for operations designed that way.' },
+  { q: 'Is REST itself a transport protocol?', options: ['No; it is an architectural style', 'Yes, it replaces HTTP', 'Yes, it encrypts all requests'], answer: 0, why: 'REST is an architectural style; HTTP is commonly used to carry the requests.' },
+]} />
+
+<h2 id="practice">Practice</h2>
+
+Design two endpoints for a notes app: one to fetch a note and one to update its title. Write each URI, method, example response, and what happens if the note does not exist.

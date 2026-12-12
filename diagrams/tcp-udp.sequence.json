@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": { "title": "TCP and UDP Delivery", "locale": "en", "output": "public/diagrams/tcp-udp.html", "quality_profile": "showcase" },
+  "participants": [
+    { "id": "sender", "type": "frontend", "label": "Sender", "sublabel": "application" },
+    { "id": "network", "type": "cloud", "label": "Network", "sublabel": "may lose packets" },
+    { "id": "receiver", "type": "backend", "label": "Receiver", "sublabel": "application" }
+  ],
+  "segments": [
+    { "from": 150, "to": 250, "label": "TCP: reliable ordered stream" },
+    { "from": 265, "to": 350, "label": "UDP: independent datagrams" }
+  ],
+  "messages": [
+    { "id": "tcp-send", "from": "sender", "to": "network", "y": 165, "label": "TCP bytes" , "variant": "emphasis" },
+    { "id": "tcp-deliver", "from": "network", "to": "receiver", "y": 195, "label": "Deliver in order" },
+    { "id": "tcp-ack", "from": "receiver", "to": "sender", "y": 225, "label": "Acknowledge receipt", "variant": "return" },
+    { "id": "udp-send", "from": "sender", "to": "network", "y": 275, "label": "UDP datagram", "variant": "emphasis" },
+    { "id": "udp-deliver", "from": "network", "to": "receiver", "y": 310, "label": "Arrives if delivered" }
+  ],
+  "cards": [{ "dot": "amber", "title": "Choose for the need", "items": ["TCP handles retransmission and ordering.", "UDP adds no built-in delivery promise.", "An application such as QUIC can build reliability over UDP."] }]
+}

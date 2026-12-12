@@ -1,0 +1,35 @@
+import Quiz from '../../Quiz';
+
+<h2 id="simple-version">The simple version</h2>
+
+Imagine a café. **Latency** is how long you wait for your own drink. **Throughput** is how many drinks the café can finish each minute. A café can have low latency for one customer but poor throughput if it has only one slow barista.
+
+<h2 id="technical-version">Under the hood</h2>
+
+**Latency** is the time between an operation starting and its result being available. For a web request it can include network travel, queueing, server work, and database calls. **Throughput** is completed work per unit of time, such as requests per second. They are related but different measures.
+
+Measurements are often shown as **percentiles**. **p95 latency** is the time within which 95% of measured requests finish; the slowest 5% take longer. A **queue** is work waiting for a component. When requests arrive faster than a service can complete them, the queue grows and latency rises even if throughput has reached its limit.
+
+<div id="diagram" className="diagram-frame"><iframe className="diagram" src="/diagrams/latency-throughput.html" title="Request latency and throughput under load" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- Report both latency and throughput. A high throughput number can hide very slow tail requests.
+- State what you measured and over what interval; “fast” without a workload or percentile is hard to compare.
+- Adding workers can increase throughput until another bottleneck (such as the database) is saturated.
+- Batching may improve throughput by processing work together, but it can make an individual request wait longer.
+- Don’t call latency and throughput the same thing: one is time per operation, the other is completed operations per time.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'What does latency measure?', options: ['Time for an operation to complete', 'Requests completed per second', 'Number of database tables'], answer: 0, why: 'Latency is elapsed time from starting work to receiving its result.' },
+  { q: 'What does throughput measure?', options: ['Completed work per unit of time', 'The longest single request only', 'DNS cache duration'], answer: 0, why: 'Throughput is commonly measured as operations or requests per second.' },
+  { q: 'What does p95 latency mean?', options: ['95% of measured requests finished within that time', '95 requests arrive each second', 'The average is 95 milliseconds'], answer: 0, why: 'A percentile describes the distribution, not an average or fixed unit.' },
+  { q: 'What happens when work arrives faster than a service can finish it?', options: ['The queue can grow and latency can rise', 'All requests become free', 'The IP address changes'], answer: 0, why: 'Waiting work accumulates when arrivals exceed service capacity.' },
+  { q: 'Why can batching increase latency?', options: ['A request may wait for a batch to fill', 'It removes all computation', 'It changes HTTP into DNS'], answer: 0, why: 'Batching can improve overall processing efficiency while adding wait time.' },
+]} />
+
+<h2 id="practice">Practice</h2>
+
+Suppose an API handles 120 completed requests in 10 seconds. Calculate its throughput. Then record the start and finish time of three requests in a tiny mock service and compare their latencies; note which measurement answers which question.

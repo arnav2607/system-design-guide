@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": { "title": "A REST-Style Books API", "locale": "en", "output": "public/diagrams/rest-api.html", "quality_profile": "showcase" },
+  "participants": [
+    { "id": "app", "type": "frontend", "label": "App", "sublabel": "API client" },
+    { "id": "api", "type": "backend", "label": "Books API", "sublabel": "resource interface" },
+    { "id": "db", "type": "database", "label": "Book store", "sublabel": "saved records" }
+  ],
+  "messages": [
+    { "id": "get", "from": "app", "to": "api", "y": 170, "label": "GET /books/42", "variant": "emphasis" },
+    { "id": "read", "from": "api", "to": "db", "y": 205, "label": "Find book 42" },
+    { "id": "book", "from": "db", "to": "api", "y": 235, "label": "Book record", "variant": "return" },
+    { "id": "json", "from": "api", "to": "app", "y": 270, "label": "200 + JSON representation", "variant": "return" },
+    { "id": "patch", "from": "app", "to": "api", "y": 315, "label": "PATCH /books/42", "variant": "emphasis" },
+    { "id": "update", "from": "api", "to": "db", "y": 350, "label": "Save title change" },
+    { "id": "updated", "from": "api", "to": "app", "y": 385, "label": "200 + updated resource", "variant": "return" }
+  ],
+  "cards": [{ "dot": "cyan", "title": "Resources and methods", "items": ["The URI identifies the book resource.", "GET reads; PATCH changes part of the resource.", "The representation is data about the resource, often JSON."] }]
+}

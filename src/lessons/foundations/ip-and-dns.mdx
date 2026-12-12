@@ -1,0 +1,34 @@
+import Quiz from '../../Quiz';
+
+<h2 id="simple-version">The simple version</h2>
+
+An **IP address** is like a delivery address for a device on a network. People remember a business name more easily than its street coordinates, so a directory looks up the address. **DNS** is that directory for names such as `example.com`.
+
+<h2 id="technical-version">Under the hood</h2>
+
+An **IP (Internet Protocol) address** identifies a network endpoint so packets can be routed toward it. **IPv4** uses 32-bit addresses, usually written as four numbers; **IPv6** uses 128-bit addresses and a longer hexadecimal notation. An address may belong to a device, interface, or shared endpoint such as a load balancer.
+
+**DNS (Domain Name System)** is a distributed lookup system. A **resolver** asks DNS servers for records that map a name to information such as an address. Answers have a **TTL (time to live)**, a period during which a resolver may reuse its cached answer. The browser then connects to an address; DNS itself does not carry the web page.
+
+<div id="diagram" className="diagram-frame"><iframe className="diagram" src="/diagrams/ip-and-dns.html" title="A browser resolving a name to an IP address" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- DNS caching reduces lookup work and delay, but a changed address may not be used until cached answers expire.
+- One name can map to multiple addresses. Don’t assume a domain always points to one machine.
+- An IP address identifies where to route traffic; it does not identify a person or prove that a server is trustworthy.
+- DNS returns an address record, not the page contents. HTTP sends the request after the browser knows where to connect.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'What is the role of an IP address?', options: ['Identify a network destination for routing', 'Encrypt every request', 'Store a website’s HTML'], answer: 0, why: 'IP addressing helps network traffic reach an endpoint.' },
+  { q: 'What does DNS do?', options: ['Looks up records for a name', 'Draws a web page', 'Guarantees the server is safe'], answer: 0, why: 'DNS maps names to records, often including IP addresses.' },
+  { q: 'What is a DNS resolver?', options: ['A service that looks up DNS records', 'A database table', 'A transport protocol'], answer: 0, why: 'The resolver performs or reuses the name lookup.' },
+  { q: 'What does a DNS TTL control?', options: ['How long an answer may be cached', 'How many pixels a page has', 'How much data a server stores'], answer: 0, why: 'TTL is the cache lifetime for a DNS record.' },
+  { q: 'Does DNS send the web page to the browser?', options: ['No, it helps find where to connect', 'Yes, DNS contains every page', 'Only for HTTPS'], answer: 0, why: 'The browser makes a separate web request after name resolution.' },
+]} />
+
+<h2 id="practice">Practice</h2>
+
+Use a terminal’s `nslookup example.com` or `dig example.com` command. Record one returned address and the TTL if shown. Repeat the lookup and describe what appears cached or changed.
