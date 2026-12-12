@@ -1,0 +1,47 @@
+import Quiz from '../../Quiz';
+
+<p className="lesson-callout"><strong>Learning goals:</strong> translate workload into capacity assumptions, design a representative load test, find saturation, and size safe headroom.</p>
+
+<h2 id="simple-version">The simple version: test the bridge at rush hour</h2>
+
+A bridge engineer does not estimate capacity from the number of cars it handled on a quiet morning. They model peak demand, vehicle mix, bottlenecks, and a safety margin. Load testing does the same for a software system: reproduce realistic traffic and data, then observe where latency or errors rise.
+
+<h2 id="technical-version">From estimate to measured capacity</h2>
+
+**Capacity** is the work a system can sustain while meeting its service goals. **Saturation** is a resource reaching its practical limit (CPU, memory, connections, disk I/O, queue, or downstream quota). **Headroom** is spare capacity reserved for bursts, failures, and uncertainty. A benchmark without a representative workload is only a measurement of that benchmark.
+
+Suppose an endpoint receives 2,000 requests/second at peak. If a tested instance sustains 250 requests/second while meeting p99 latency, the arithmetic says 8 instances. That is not yet a safe fleet: add failure headroom, account for uneven routing and background jobs, and test database capacity at the resulting concurrency. If you target 60% normal utilization, a rough starting fleet is `2,000 ÷ (250 × 0.60) ≈ 14` instances. The number is illustrative; measure with your payloads and dependencies.
+
+A useful test ladder is: smoke test, steady-state load, step/ramp test, burst, soak test, and failure test (one worker or zone removed). Keep data volume and cache state realistic. Record throughput, p50/p95/p99 latency, error rate, CPU, memory, connection pools, queue age, and downstream saturation. Change one bottleneck at a time and retest.
+
+<h2 id="diagram">A capacity test loop</h2>
+
+The Archify diagram separates offered traffic, application service, and its database dependency. The test is successful only when the target throughput holds while user-facing latency/error objectives remain satisfied.
+
+<div className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/load-testing-and-capacity-planning.html`} title="Load test loop and bottleneck measurement" /></div>
+
+<h2 id="trade-offs">Trade-offs and mistakes</h2>
+
+- Testing against an empty cache, tiny dataset, or no dependency traffic can overstate production capacity.
+- A single max-throughput number hides latency collapse and queue growth. Define the success criteria before running the test.
+- Do not extrapolate linearly after a shared database, network, or quota saturates.
+- Load tests can disrupt shared environments; isolate test data and rate-limit against third-party systems.
+- Autoscaling needs signals, cooldowns, and warm-up time. Keep enough baseline capacity for traffic that arrives faster than scaling can react.
+
+<h2 id="interview-review">Interview lens</h2>
+
+Show the assumptions, estimate peak demand, and say what you would benchmark. Use measured per-instance capacity only within the tested workload. Add headroom, identify the next shared bottleneck, and describe the failure test. Make clear which values are assumptions versus measurements.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'When does a benchmark represent production capacity?', options: ['When workload, data shape, dependencies, and success criteria resemble production', 'When it uses the smallest possible dataset', 'When the test reports CPU only'], answer: 0, why: 'The measured limit applies only to the workload and conditions actually tested.' },
+  { q: 'Why measure p99 latency?', options: ['It reveals slow tail experiences hidden by averages', 'It measures total database size', 'It replaces error rate'], answer: 0, why: 'Tail latency can violate user expectations even while the mean looks healthy.' },
+  { q: 'What is headroom for?', options: ['Bursts, failures, and uncertainty', 'Reducing database durability', 'Avoiding all load tests'], answer: 0, why: 'A fleet at its limit cannot absorb normal variation or a lost node.' },
+  { q: 'Why test a failure scenario?', options: ['Capacity after losing a node/zone may be much lower than normal capacity', 'It always increases throughput', 'It eliminates monitoring'], answer: 0, why: 'Resilience requires the remaining fleet to handle an expected failure mode.' },
+  { q: 'Which is a dangerous interpretation of a throughput result?', options: ['Assuming linear scale after a shared dependency saturates', 'Recording the data volume', 'Measuring queue age'], answer: 0, why: 'Shared bottlenecks cap the system and invalidate simple linear extrapolation.' },
+]} />
+
+<h2 id="practice">Practice</h2>
+
+Estimate capacity for 3,000 requests/second when a tested worker sustains 300 requests/second at the target p99. Select a normal utilization target, calculate a starting fleet, then describe a test that removes one availability zone and checks database saturation. Label every assumption.

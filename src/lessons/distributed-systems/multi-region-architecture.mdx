@@ -1,0 +1,51 @@
+import Quiz from '../../Quiz';
+
+<p className="lesson-callout"><strong>Learning goals:</strong> define the regional failure goal, choose a serving and write model, reason about replication lag, and state failover trade-offs.</p>
+
+<h2 id="simple-version">The simple version: a second campus</h2>
+
+A university opens a second campus so students can attend closer to home and classes can continue if one site closes. The campuses still need to agree on enrollment records. If each campus accepts conflicting changes while disconnected, someone must resolve those conflicts later. Multi-region software has the same trade: proximity and regional resilience add replication, routing, and ownership complexity.
+
+<h2 id="technical-version">Regions, replication, and write ownership</h2>
+
+A **region** is a geographically distinct deployment area. **Replication lag** is the delay before a write in one region becomes visible in another. **RPO** (recovery point objective) is the amount of recent data loss the business can tolerate; **RTO** (recovery time objective) is the target time to restore service. They are business requirements, not architecture labels.
+
+Start by asking which failure must be survived: a single process, availability zone, or whole region? Then choose among:
+
+- **Active-passive:** one region accepts writes; a standby takes over. Simpler consistency, but failover time and promotion safety matter.
+- **Active-active:** multiple regions serve writes. Lower user latency and strong regional availability, but requires conflict handling, global coordination, or partitioned ownership.
+- **Read-local, write-home:** serve reads from nearby replicas while routing writes to one home region. It can make reads stale and writes slower for distant users.
+
+For a user profile, route each account’s writes to a home region and replicate outward. For globally unique inventory, a single authority or reservation protocol may be safer than independent regional decrements. DNS or a global load balancer can steer traffic, but routing does not make data consistent or prove the old primary is fenced off.
+
+<h2 id="diagram">Regional failover with a single write owner</h2>
+
+The Archify architecture keeps one region authoritative for writes, replicates data to a standby, and shows that promotion must fence the old writer to avoid split brain.
+
+<div className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/multi-region-architecture.html`} title="Active-passive multi-region architecture and safe promotion" /></div>
+
+<h2 id="trade-offs">Trade-offs and mistakes</h2>
+
+- A second region costs money and operational attention even when idle; it must be exercised, monitored, patched, and capacity-tested.
+- Replication is not backup. Accidental deletion can replicate too; keep point-in-time recovery and test restores.
+- Automatic failover without fencing can produce two active writers. Use leases/epochs or a control plane that prevents the old primary from accepting writes.
+- Measure replication lag and failover RTO/RPO. “Multi-region” alone says nothing about recovery guarantees.
+- Avoid global synchronous writes on every request unless the latency and availability cost is acceptable.
+
+<h2 id="interview-review">Interview lens</h2>
+
+State the regional outage objective and data-loss tolerance, then select active-passive or active-active. Walk through detection, traffic shift, write-owner promotion, stale replica risk, and failback. Be explicit about what users see during the transition; do not promise zero data loss without describing the synchronous replication and latency cost.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'What does RPO describe?', options: ['How much recent data loss is tolerable', 'How quickly a page renders', 'How many regions are active'], answer: 0, why: 'RPO is the acceptable recovery point measured as potential data loss.' },
+  { q: 'Why is DNS failover alone insufficient?', options: ['It redirects traffic but does not coordinate data ownership or fence an old writer', 'DNS always stores database rows', 'It guarantees replicas are current'], answer: 0, why: 'Traffic routing does not make the underlying state safe or current.' },
+  { q: 'What is a key active-active challenge?', options: ['Concurrent writes and conflict/ownership resolution', 'It cannot serve reads', 'It requires one physical server'], answer: 0, why: 'Multiple writable regions must define how conflicting state is resolved.' },
+  { q: 'Why is replication not a backup?', options: ['Deletes and corruption can replicate; backups preserve recoverable history', 'Replication never copies changes', 'Backups are always faster'], answer: 0, why: 'A replica can copy the same logical mistake; recovery needs retained history.' },
+  { q: 'What prevents split brain during promotion?', options: ['Fencing the old writer before the new one accepts writes', 'A longer DNS TTL', 'Adding more read replicas'], answer: 0, why: 'Only one valid write owner should hold authority at a time.' },
+]} />
+
+<h2 id="practice">Practice</h2>
+
+Design regional failover for a photo-sharing service. Define an illustrative RTO/RPO, decide which data is single-writer and which can be eventually replicated, explain how the old region is fenced, and describe the restore/failback exercise you would run quarterly.

@@ -1,0 +1,54 @@
+import Quiz from '../../Quiz';
+
+<p className="lesson-callout"><strong>Learning goals:</strong> turn user stories into stable API operations, identify access patterns, choose records and keys, then explain how the design evolves.</p>
+
+<h2 id="simple-version">The simple version: design the library desk</h2>
+
+Imagine designing a library. First ask what visitors need to do: find a book, borrow it, return it, and see their loans. Those actions determine the desk forms and the catalog fields. A catalog optimized for “find by title” may not answer “show every overdue loan by member” efficiently. Software APIs and data models work the same way: start from the questions the product must answer.
+
+<h2 id="technical-version">Contracts and access patterns</h2>
+
+An **API contract** describes operations, inputs, outputs, errors, and compatibility expectations. An **access pattern** is a concrete read or write the system must perform, such as “fetch the 20 newest messages in one conversation.” A **data model** describes entities, relationships, keys, and constraints. Design them together: the API reveals the workload, and the workload shapes storage.
+
+For a chat service, list operations before choosing tables:
+
+1. Send a message to a conversation.
+2. Read the newest page of messages after a cursor.
+3. List conversations for one user, ordered by recent activity.
+4. Mark a message as read for one participant.
+
+A relational model might use `conversation(id, created_at)`, `membership(conversation_id, user_id, last_read_message_id)`, and `message(conversation_id, message_id, sender_id, body, created_at)`. A composite key `(conversation_id, message_id)` supports conversation-local ordering; an index on `(user_id, updated_at)` supports the inbox. The exact key and index depend on the database and measured queries.
+
+Use **cursor pagination** for a changing timeline: request items after the last stable `(created_at, id)` pair. Offset pagination (`OFFSET 100000`) may scan and discard many rows and can shift when new rows arrive. Validate page size, make sort order deterministic, and avoid exposing internal database details in the API.
+
+<h2 id="diagram">Trace a write and a paged read</h2>
+
+The Archify diagram follows an authenticated send operation into durable storage, then shows a separate cursor-based read. Notice that the API boundary validates membership before writing.
+
+<div className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/api-and-data-modeling.html`} title="API and data modeling: send and read messages" /></div>
+
+<h2 id="trade-offs">Trade-offs and mistakes</h2>
+
+- **Normalize** data when independent updates and constraints matter; **denormalize** a read model when a high-volume query needs fewer joins. Denormalized copies require a consistency and repair plan.
+- A stable API can hide internal storage changes, but over-general “CRUD for everything” APIs often expose implementation details and miss product actions.
+- Do not pick a database because “NoSQL scales” or “SQL is always consistent.” Compare required queries, integrity rules, transaction scope, operational skills, and growth path.
+- Define authorization in the operation: knowing an object ID must not grant access to it (the IDOR vulnerability).
+- A schema is a contract with deployed code. Use compatible migrations: add nullable fields, deploy readers/writers safely, backfill, then remove obsolete fields later.
+
+<h2 id="interview-review">How to explain this in an interview</h2>
+
+Name the user operations first, then show the data each operation needs and the index that makes its hot query efficient. State which invariants belong in a database constraint, what can be eventually updated, and how the API remains compatible during a migration. If a new requirement changes the query shape, say which model or index changes and what consistency cost that adds.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'What should guide the first draft of a data model?', options: ['The required user operations and access patterns', 'The most fashionable database', 'The largest possible number of tables'], answer: 0, why: 'Queries and writes determine which records, keys, and indexes the workload needs.' },
+  { q: 'Why use a deterministic cursor such as (created_at, id)?', options: ['To make the database eventually consistent', 'To keep pagination stable when rows share timestamps or new rows arrive', 'To avoid authentication'], answer: 1, why: 'A tie-breaker creates a stable ordering boundary for the next page.' },
+  { q: 'What is a common cost of denormalization?', options: ['More duplicated data that must be updated or repaired consistently', 'It makes every query slower by definition', 'It prevents indexing'], answer: 0, why: 'Duplicated read models trade simpler/faster reads for propagation and repair work.' },
+  { q: 'What prevents a caller from changing another user’s record by guessing its ID?', options: ['Authorization checks scoped to the caller and resource', 'A longer URL', 'A cache TTL'], answer: 0, why: 'Object-level authorization must verify ownership or access on every sensitive operation.' },
+  { q: 'How should a risky schema removal usually be deployed?', options: ['Remove the field before deploying new code', 'Use compatible expand, migrate, and contract steps', 'Change all clients and storage simultaneously'], answer: 1, why: 'Staged migrations keep old and new application versions compatible while data is transformed.' },
+]} />
+
+<h2 id="practice">Practice</h2>
+
+Design the API and minimal data model for a user’s saved articles. Support save, unsave, and listing the 30 most recently saved articles. Write the key/index for each query, explain duplicate-save behavior, and show how you would add a `folder_id` field without a risky all-at-once deployment.

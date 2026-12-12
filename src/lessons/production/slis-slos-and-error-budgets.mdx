@@ -1,0 +1,47 @@
+import Quiz from '../../Quiz';
+
+<p className="lesson-callout"><strong>Learning goals:</strong> write a user-centered service indicator, set an objective over a time window, calculate a budget, and connect it to engineering decisions.</p>
+
+<h2 id="simple-version">The simple version: a delivery promise</h2>
+
+A courier service promises that 99 out of every 100 packages arrive within two days. It measures arrivals, compares them with the promise, and uses missed deliveries to decide whether to add capacity or pause risky route changes. A service-level objective turns “make it reliable” into a measurable user expectation.
+
+<h2 id="technical-version">SLI, SLO, SLA, and budget</h2>
+
+An **SLI** (service-level indicator) is a measured ratio or distribution tied to user experience: successful requests, latency below a threshold, or fresh data. An **SLO** is the target for that indicator over a rolling window. An **SLA** is an external agreement with consequences if a promise is missed; it is not the same thing as an internal SLO. An **error budget** is the allowed unreliability implied by the objective.
+
+Example: for a read API, define good events as successful, non-timeout requests completed under 300 ms. Over 30 days, if 99.9% should be good, the error budget is 0.1% of eligible requests—not necessarily a fixed number of minutes. Count the right denominator: exclude requests the user never made, but do not hide failures by counting only successful responses.
+
+Choose indicators at the service boundary and segment by important user journey or region. Pair latency percentiles (p50, p95, p99) with success rate and freshness. Averages can hide a painful tail. Use a consistent measurement window and beware low traffic, which makes ratios noisy.
+
+<h2 id="diagram">From user outcome to release decision</h2>
+
+This Archify flow connects a user-visible objective to telemetry, budget burn, and an engineering action. A budget is a decision tool: it helps teams balance change and reliability rather than treating every failure as equal.
+
+<div className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/slis-slos-and-error-budgets.html`} title="SLO measurement and error budget decision loop" /></div>
+
+<h2 id="trade-offs">Trade-offs and mistakes</h2>
+
+- A strict objective can cost more; a loose one permits user pain. Set it from product needs and evidence, not from “five nines” as a status symbol.
+- Avoid dozens of SLOs nobody acts on. Start with a few critical journeys and name an owner and response policy.
+- An error budget is not a quota to intentionally break things. It is a risk signal for release pace and reliability investment.
+- If all requests count equally, a minor endpoint can hide a broken checkout flow. Use journey-specific indicators where impact differs.
+- Availability alone does not measure correctness, privacy, or stale results. Choose indicators for the promise users care about.
+
+<h2 id="interview-review">Interview lens</h2>
+
+Define the eligible event, good event, threshold, and time window. Calculate the budget and explain what happens when burn accelerates: investigate, pause risky changes, or mitigate. Interviewers value an actionable operating policy over a naked availability percentage.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'What is an SLI?', options: ['A measured indicator of service behavior', 'A legal contract in every case', 'A deployment topology'], answer: 0, why: 'An SLI is the measurement; an SLO is the target for it.' },
+  { q: 'For a 99.9% objective, what is the error budget?', options: ['0.1% of eligible events may miss the objective', 'Exactly 0.1% of servers may fail', 'The service must never deploy'], answer: 0, why: 'The complement of the target is the allowed bad-event fraction over the defined window.' },
+  { q: 'Why can average latency mislead?', options: ['A small set of very slow requests can be hidden in the mean', 'It includes every percentile automatically', 'It measures data correctness'], answer: 0, why: 'Tail percentiles show slow experiences that averages smooth away.' },
+  { q: 'How does an SLA differ from an SLO?', options: ['An SLA is an external agreement with consequences; an SLO is typically an internal target', 'They are always identical', 'An SLO is a database index'], answer: 0, why: 'The agreement and the engineering objective serve related but different purposes.' },
+  { q: 'What makes an error budget useful?', options: ['A clear response policy that changes decisions when reliability degrades', 'A dashboard with no owner', 'A promise that incidents cannot happen'], answer: 0, why: 'Measurement matters when it guides concrete operating and release decisions.' },
+]} />
+
+<h2 id="practice">Practice</h2>
+
+Define an SLI/SLO for a chat message appearing for recipients within 2 seconds. Specify the event denominator, a 30-day target, the error budget, the dashboard panels, and what action you would take after a fast budget burn.

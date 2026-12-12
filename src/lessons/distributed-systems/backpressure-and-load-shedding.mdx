@@ -1,0 +1,47 @@
+import Quiz from '../../Quiz';
+
+<p className="lesson-callout"><strong>Learning goals:</strong> identify overload, bound queued work, propagate pressure to producers, and choose what to reject or degrade.</p>
+
+<h2 id="simple-version">The simple version: a crowded restaurant</h2>
+
+A restaurant with 20 tables cannot safely promise a table to 200 waiting parties at once. It gives an honest wait estimate, stops accepting reservations when the queue is full, and may offer a smaller menu during a rush. Systems need the same discipline: a queue can smooth a short burst, but it cannot create capacity when requests arrive faster than work finishes.
+
+<h2 id="technical-version">Bound work and protect the service</h2>
+
+**Backpressure** is a signal that a downstream component cannot accept work at the current rate. **Load shedding** deliberately rejects or drops lower-priority work to preserve critical operations. **Queue depth** counts waiting tasks; **queue age** measures how long the oldest task has waited. Age often reflects user harm better than depth alone.
+
+If requests arrive at rate λ and workers finish at rate μ, a stable queue needs long-run arrival rate below service capacity. When λ stays above μ, backlog grows roughly by `(λ − μ) × time`; increasing the buffer only delays failure and increases memory use and response time. Set a queue bound, concurrency limit, deadline, and overload behavior.
+
+A practical request path can reject early with `429` or `503` plus a retry hint, reserve capacity for critical work, and apply a deadline budget across downstream calls. For async tasks, producers can pause or reduce publishing when consumers report pressure. Consumers should scale only when downstream databases and APIs can also absorb the extra concurrency.
+
+<h2 id="diagram">Pressure from a slow dependency</h2>
+
+The Archify sequence traces queue saturation. It shows both the dangerous unbounded path and the safer bounded response, where overload is explicit instead of hidden as growing delay.
+
+<div className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/backpressure-and-load-shedding.html`} title="Backpressure and deliberate overload handling" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- A bounded queue protects memory and latency but rejects bursts that might otherwise drain. Tune the bound to the work’s deadline and recovery rate.
+- Shed optional work first (recommendations, expensive enrichment) while protecting critical writes and health traffic.
+- Retry storms amplify overload. Use backoff with jitter, retry budgets, and clear ownership of retry policy.
+- Autoscaling has a delay and cannot fix a saturated shared database. Scale the actual bottleneck or reduce offered load.
+- Track rejection rate, queue age, saturation, and successful user work; a low error rate can hide requests stuck in a backlog.
+
+<h2 id="interview-review">Interview lens</h2>
+
+Explain the saturation signal, where the queue is bounded, who receives pressure, and which user work has priority. Give a fallback for overload and name the metric that tells you recovery is safe. Avoid saying “add a queue” without discussing maximum age, durability, and what happens when it fills.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'What happens if arrival rate stays above processing capacity?', options: ['The queue grows until work is delayed or resources are exhausted', 'The queue eventually creates more workers', 'Latency falls automatically'], answer: 0, why: 'A persistent rate mismatch accumulates backlog; buffering changes timing, not capacity.' },
+  { q: 'Why bound a queue?', options: ['To cap memory use and waiting time, then make overload explicit', 'To guarantee every task runs immediately', 'To remove downstream dependencies'], answer: 0, why: 'A finite bound forces a deliberate overload response rather than unbounded resource consumption.' },
+  { q: 'Which metric often reveals user pain more directly than queue depth?', options: ['Oldest task age', 'Number of deployment regions', 'Source code line count'], answer: 0, why: 'Age shows how long work has waited against its user-visible deadline.' },
+  { q: 'Why can scaling workers worsen an outage?', options: ['Workers may overload a shared database or dependency', 'Workers cannot process queues', 'More workers always reduce data correctness'], answer: 0, why: 'Concurrency must stay within downstream capacity.' },
+  { q: 'What is load shedding?', options: ['Deliberately rejecting lower-priority work to protect critical service', 'Copying all requests to a replica', 'Increasing a queue without limit'], answer: 0, why: 'Shed work before overload cascades through the whole system.' },
+]} />
+
+<h2 id="practice">Practice</h2>
+
+An image-resize queue is receiving 900 jobs/minute; workers complete 600/minute and each job has a 5-minute usefulness deadline. Propose queue limits, an overload response, a priority policy, and the metrics/alerts that tell operators when to resume normal intake.

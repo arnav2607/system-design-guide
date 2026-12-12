@@ -1,0 +1,54 @@
+import Quiz from '../../Quiz';
+
+<p className="lesson-callout"><strong>Learning goals:</strong> define an invariant, choose a transaction boundary, recognize isolation anomalies, and make concurrent updates safe.</p>
+
+<h2 id="simple-version">The simple version: two people reserve the last seat</h2>
+
+Two people see one seat available and click “book” at almost the same time. If both read “available” before either writes “reserved,” both may receive a confirmation. A transaction is like one clerk holding the booking ledger while checking and changing the seat as one protected action.
+
+<h2 id="technical-version">Atomicity, isolation, and concurrency</h2>
+
+A **transaction** groups database operations into one commit or rollback. **Atomicity** means all its writes take effect together. **Isolation** describes what concurrent transactions can observe. **Durability** means a committed change survives the failures promised by the database. The familiar ACID label is useful, but the exact isolation behavior depends on the engine and configuration.
+
+Consider inventory with `available = 1`. A fragile flow reads the count in application code, then writes `available = 0`; concurrent requests can both pass. Prefer an atomic conditional update such as `UPDATE inventory SET available = available - 1 WHERE sku = ? AND available > 0`, then confirm exactly one row changed. For more complex invariants, use a transaction and a constraint (for example, a unique reservation per seat).
+
+Important anomalies:
+
+- **Lost update:** two writers overwrite each other’s change.
+- **Non-repeatable read:** the same row changes between reads in one transaction.
+- **Phantom:** a repeated range query sees new matching rows.
+- **Write skew:** separate rows are changed based on a shared condition, violating a multi-row rule.
+
+Isolation levels trade concurrency for stronger guarantees. Serializable isolation aims for an outcome equivalent to transactions running one at a time, but may abort work that must be retried. Optimistic concurrency uses a version column (`WHERE id = ? AND version = ?`) and asks a losing writer to re-read. Pessimistic locking can serialize updates but increases lock waits and deadlock risk.
+
+<h2 id="diagram">Protect the last seat</h2>
+
+This Archify sequence shows two competing requests. The database’s conditional write is the decision point; only one caller can observe a successful reservation.
+
+<div className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/transactions-and-concurrency.html`} title="Two concurrent seat reservations" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- Keep transactions short; never wait for a user or call a slow external service while holding database locks.
+- A database transaction does not automatically include a message broker or payment provider. For cross-system work, use an outbox or saga and design for retries.
+- Deadlocks can happen when transactions lock resources in different orders. Keep transactions bounded, use a consistent lock order, and retry only known transient aborts with a limit.
+- “Exactly once” is not a default property of distributed requests. Enforce uniqueness or idempotency at the state-changing boundary.
+- Stronger isolation may reduce throughput or increase aborts. Choose it based on the invariant, then test under contention.
+
+<h2 id="interview-review">Interview lens</h2>
+
+State the invariant before naming a lock: “available seats never become negative, and one seat has at most one confirmed reservation.” Then explain the atomic update or constraint that enforces it, what happens to a losing request, and how clients safely retry after a timeout. Interviewers want the correctness mechanism, not just the word “transaction.”
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'Which design safely decrements inventory?', options: ['Read in the app, then write later with no guard', 'One conditional database update that decrements only when available > 0', 'Cache the inventory count for an hour'], answer: 1, why: 'The condition and decrement execute atomically at the authoritative store.' },
+  { q: 'What does a lost update mean?', options: ['A later write overwrites another writer’s change', 'A replica is eventually updated', 'A request times out before sending'], answer: 0, why: 'Concurrent read-modify-write sequences can silently discard one update.' },
+  { q: 'What is a likely cost of serializable isolation?', options: ['Transactions may abort and need bounded retry under contention', 'It removes the need for durable storage', 'It makes external provider calls atomic'], answer: 0, why: 'The database may reject conflicting schedules to preserve serializable behavior.' },
+  { q: 'Why keep a transaction short?', options: ['Long transactions hold locks/resources and increase contention', 'Short transactions guarantee no bugs', 'Long transactions improve queue ordering'], answer: 0, why: 'Long lock durations raise wait time and deadlock risk.' },
+  { q: 'Does a database transaction include a payment provider call?', options: ['Yes, if both use HTTPS', 'No; use a workflow such as an outbox/saga and reconcile outcomes', 'Yes, when using a relational database'], answer: 1, why: 'A local transaction cannot atomically commit an unrelated remote system.' },
+]} />
+
+<h2 id="practice">Practice</h2>
+
+A ticket service sells the final 3 seats while 20 requests arrive concurrently. Define the invariant, sketch the SQL update/constraint, specify the response for requests that lose the race, and explain how a client retries after a timeout without creating a second booking.

@@ -2,39 +2,92 @@ import Quiz from '../../Quiz';
 
 <h2 id="simple-version">The simple version</h2>
 
-A cashier records an order, asks the bank to authorize funds, and reconciles the receipt before marking the sale complete.
+A payment is like a parcel that needs a tracking number. A checkout request is not the same as a completed payment: the bank may accept it, decline it, or answer late. If the shop times out and tries again as a new charge, the customer can be billed twice. The design must keep one durable record of the customer's intent and reconcile it with the payment provider's result.
 
-<h2 id="technical-version">Under the hood</h2>
+<h2 id="technical-version">What we are designing</h2>
 
-A payment service creates a durable payment intent, calls a payment provider safely, handles asynchronous outcomes, and reconciles ledger state.
+We will design a service that accepts a payment intent, asks an external provider to authorize or capture funds, records every state change, handles delayed webhooks, and makes duplicate requests safe. The system does not store raw card numbers; a compliant provider tokenizes payment details.
 
-**authorization** means a provider reserves funds without necessarily capturing them. **capture** means finalizing an authorized payment. **ledger** means an append-only record of financial movements and balances. The key design question is which workload, failure mode, or user expectation this component needs to support. Begin with a clear contract between the caller and the component; then measure the behavior under realistic load.
+**Authorization** reserves funds but does not necessarily transfer them. **Capture** asks the provider to complete the charge. **Idempotency** makes a retry of the same logical operation produce one effect. A **ledger** is an append-only record of financial movements. **Reconciliation** compares our records with provider statements to find mismatches.
 
-<ol>
-<li><strong>authorization</strong>: a provider reserves funds without necessarily capturing them. This term helps you reason about the behavior instead of treating the component as a black box.</li>
-<li><strong>capture</strong>: finalizing an authorized payment. This term helps you reason about the behavior instead of treating the component as a black box.</li>
-<li><strong>ledger</strong>: an append-only record of financial movements and balances. This term helps you reason about the behavior instead of treating the component as a black box.</li>
-<li><strong>End-to-end path</strong>: follow a request through the component and back to the user. Each network hop and state change can affect correctness, latency, or recovery.</li>
-</ol>
+<h2 id="requirements">1. Clarify requirements</h2>
 
-<h2 id="diagram">A request in motion</h2>
+Start by asking what the product means by “paid.” For a simple digital purchase, authorize and capture immediately. A store that ships physical goods may authorize at checkout and capture when it ships.
 
-The Archify sequence below shows a typical request path and the key handoff for payment system. Use it to trace who owns each step and where a failure or delay can appear.
+- A customer can create a payment for an order and see its current state.
+- A payment can be authorized, captured, declined, canceled, or refunded.
+- Repeating a request after a timeout must not create a second charge.
+- Provider webhooks can arrive late, more than once, or out of order.
+- Operators can investigate and reconcile payments without editing history.
 
-<div className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/payment-system.html`} title="Payment system request sequence diagram" /></div>
+We will use illustrative numbers for sizing, not measurements: **1 million payment attempts per day** averages about **12 requests per second** (`1,000,000 ÷ 86,400`). If peak traffic is 10 times average, design for roughly **120 attempts per second** before headroom. The provider may impose a lower limit than our own service can handle, so provider quotas are part of capacity planning.
 
-<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+<h2 id="api-data">2. Define the API and durable records</h2>
 
-- **Trade-off:** Reliable payment workflows need idempotency and reconciliation; asynchronous provider results mean “timeout” does not mean “payment failed.”
-- **Common mistake:** Retrying a charge as a new operation after a timeout without checking the provider’s result or reusing an idempotency key.
-- Start with the simplest design that meets the stated workload, then add complexity only when a measured constraint requires it.
-- Define failure behavior explicitly: timeouts, retries, stale data, and partial completion should not be accidental.
-- Observe the user-visible outcome as well as component health; a green process can still return incorrect or unusable results.
+A client first sends `POST /payment-intents` with an order ID, amount, currency, and an idempotency key. The server validates that the order belongs to the customer, stores the intent, and returns a payment ID. A later `POST /payment-intents/{id}/capture` requests capture. The customer-facing response says `pending` until the provider's result is known; it must not guess success from a network timeout.
+
+A minimal relational model could include:
+
+- `payment_intents(id, order_id, customer_id, amount, currency, status, created_at)`
+- `provider_operations(id, payment_id, operation, idempotency_key, provider_reference, status)`
+- `ledger_entries(id, payment_id, entry_type, amount, currency, created_at)`
+- `webhook_events(provider_event_id, received_at, processed_at, payload_hash)`
+
+Use a unique constraint on `(customer_id, idempotency_key)` and on the provider's event ID. Those constraints make duplicate handling safe even when two application servers receive the same request concurrently. Keep the ledger append-only; represent a refund as a new compensating entry instead of rewriting a historical charge.
+
+<h2 id="diagram">3. Trace the payment flow</h2>
+
+Follow the request in the Archify sequence. Notice that the API saves a payment intent before calling the provider. A provider webhook and a scheduled reconciliation job can both correct a pending state after a timeout.
+
+<div className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/payment-system.html`} title="Payment intent, provider authorization, webhook, and ledger flow" /></div>
+
+<h2 id="reliability">4. Handle failures and duplicate delivery</h2>
+
+The dangerous case is an uncertain outcome: we sent a charge request, the provider processed it, but our connection timed out before we received the answer. Store the operation and reuse the same provider idempotency key on retry. Return `pending` to the client, then resolve the state from the provider response, webhook, or reconciliation.
+
+- **Webhook arrives twice:** record provider event IDs uniquely and make the state transition idempotent.
+- **Webhook arrives before the API response:** accept it if the payment and provider operation already exist; record it for retry if they do not.
+- **Events arrive out of order:** validate allowed state transitions and consult the provider's current object when the event is ambiguous.
+- **Provider is unavailable:** use bounded retries with backoff; do not retry forever or create a fresh charge key.
+- **Database write fails after provider success:** reconciliation finds provider success without a matching local ledger entry and repairs it with an auditable operation.
+- **Application crashes mid-flow:** a durable operation record and a worker can resume work; process-local memory cannot be the source of truth.
+
+For availability, do not make order history depend on a live provider call. For correctness, do not mark an order paid until the payment state is confirmed according to the product's policy.
+
+<h2 id="trade-offs">5. Trade-offs and common mistakes</h2>
+
+- **Synchronous provider call:** simple client flow, but checkout latency and availability inherit the provider's behavior.
+- **Asynchronous payment flow:** resilient to slow providers and webhooks, but the product must explain `pending` and handle later state changes.
+- **One payment provider:** simpler operations, but creates a provider dependency. Multiple providers add routing and reconciliation complexity.
+- **Append-only ledger:** strong audit history, but balance and reporting queries need indexes or derived views.
+- **Common mistake:** treating a timeout as a decline. A timeout says we did not receive an answer; it does not prove the provider did nothing.
+
+<h2 id="interview-review">6. Explain the design in an interview</h2>
+
+A clear interview answer should name the invariant first: **one customer intent must not create more than one charge, and every confirmed provider movement must be represented in our durable records**. Then walk through the API, idempotency constraints, provider call, webhook, and reconciliation. Close by discussing peak provider quotas, pending UX, operational alerts for unreconciled payments, and the trade-off between immediate capture and delayed capture.
 
 <h2 id="check-yourself">Quick check</h2>
 
-<Quiz questions={[{ "q":"What is the main job of payment system?","options":["Microservices split a system into independently deployable services organized around business capabilities and explicit network contracts.","an automatic backup that needs no restore procedure","A payment service creates a durable payment intent, calls a payment provider safely, handles asynchronous outcomes, and reconciles ledger state."],"answer":2,"why":"A payment service creates a durable payment intent, calls a payment provider safely, handles asynchronous outcomes, and reconciles ledger state." },{ "q":"In this lesson, what does “authorization” mean?","options":["a retry policy that guarantees an operation succeeds","a provider reserves funds without necessarily capturing them","a named channel used to group related events"],"answer":1,"why":"a provider reserves funds without necessarily capturing them" },{ "q":"Which definition best matches “capture”?","options":["finalizing an authorized payment","the maximum acceptable amount of data loss measured in time","a globally unique identifier generated by the database"],"answer":0,"why":"finalizing an authorized payment" },{ "q":"Which trade-off should a designer keep in mind?","options":["Overprovisioning buys headroom but wastes money; aggressive utilization saves money but reduces room for bursts and failures.","a replica kept only for failover and never queried","Reliable payment workflows need idempotency and reconciliation; asynchronous provider results mean “timeout” does not mean “payment failed.”"],"answer":2,"why":"Reliable payment workflows need idempotency and reconciliation; asynchronous provider results mean “timeout” does not mean “payment failed.”" },{ "q":"Which mistake should you avoid?","options":["an index used to sort rows in one relational table","Retrying a charge as a new operation after a timeout without checking the provider’s result or reusing an idempotency key.","Making a bucket publicly readable or storing mutable application records there as if updates were transactional."],"answer":1,"why":"Retrying a charge as a new operation after a timeout without checking the provider’s result or reusing an idempotency key." }]} />
+<Quiz questions={[
+  { q: 'A provider call times out. What can you safely conclude?', options: ['The payment definitely failed', 'The outcome is unknown until a response, webhook, or reconciliation resolves it', 'The customer should be charged with a new key'], answer: 1, why: 'A timeout only means our caller did not receive a response; the provider may have processed the operation.' },
+  { q: 'Where should duplicate payment requests be caught?', options: ['Only in the browser', 'With a durable idempotency key and a database uniqueness constraint', 'By waiting one second before each request'], answer: 1, why: 'Durable uniqueness protects across retries, concurrent servers, and process restarts.' },
+  { q: 'What is a ledger entry?', options: ['An append-only record of a financial movement', 'A cache entry that expires after a minute', 'A DNS record for the provider'], answer: 0, why: 'The ledger records financial events for audit and reconciliation.' },
+  { q: 'Why should a duplicate webhook be safe?', options: ['Providers may redeliver events, so processing must not repeat the financial effect', 'It improves image quality', 'It removes the need for a database'], answer: 0, why: 'Webhook delivery is commonly at least once; deduplicate by provider event ID and make transitions idempotent.' },
+  { q: 'What is reconciliation for?', options: ['Comparing provider records with our durable records to find mismatches', 'Routing users to the nearest CDN', 'Compressing a payment request'], answer: 0, why: 'Reconciliation repairs gaps when network failures separate provider success from local recording.' },
+]} />
 
-<h2 id="practice">Practice</h2>
+<h2 id="practice">Practice: design review</h2>
 
-Draw a payment lifecycle for authorize, capture, timeout, webhook, and refund. State which record is your source of truth.
+A capture request times out, then the provider sends two identical success webhooks. Write the state transitions and database constraints that keep the customer charged once. Estimate average and peak request rates using the assumptions above, then explain how you would alert on payments still pending after 15 minutes.
+
+<details className="solution-reveal">
+<summary>Reveal a strong-answer checklist</summary>
+
+<ul>
+<li>Keep one payment intent and one stable idempotency key across client and provider retries.</li>
+<li>Persist the provider operation before sending it; uniquely store provider event IDs.</li>
+<li>Apply a guarded transition from pending to captured and write one ledger entry in a database transaction.</li>
+<li>Return pending on timeout. Let webhook processing or reconciliation establish the final state.</li>
+<li>Alert on age and count of unresolved operations, and investigate provider/local mismatches without editing ledger history.</li>
+</ul>
+</details>

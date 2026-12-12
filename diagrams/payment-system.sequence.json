@@ -1,126 +1,44 @@
 {
   "schema_version": 1,
   "diagram_type": "sequence",
-  "meta": {
-    "title": "Payment system — request path",
-    "output": "public/diagrams/payment-system.html",
-    "locale": "en",
-    "quality_profile": "showcase"
-  },
+  "meta": {"title":"Payment intent through provider and ledger","output":"public/diagrams/payment-system.html","locale":"en","quality_profile":"showcase"},
   "participants": [
-    {
-      "id": "client",
-      "type": "external",
-      "label": "Client",
-      "sublabel": "user or caller"
-    },
-    {
-      "id": "edge",
-      "type": "frontend",
-      "label": "Entry point",
-      "sublabel": "request boundary"
-    },
-    {
-      "id": "service",
-      "type": "backend",
-      "label": "System",
-      "sublabel": "Payment system"
-    },
-    {
-      "id": "state",
-      "type": "database",
-      "label": "State / dependency",
-      "sublabel": "durable or shared"
-    }
+    {"id":"customer","type":"external","label":"Customer","sublabel":"checkout"},
+    {"id":"api","type":"frontend","label":"Checkout API","sublabel":"auth + validation"},
+    {"id":"payments","type":"backend","label":"Payment service","sublabel":"durable state machine"},
+    {"id":"db","type":"database","label":"Payment DB","sublabel":"intent + ledger"},
+    {"id":"provider","type":"cloud","label":"Provider","sublabel":"authorize / capture"},
+    {"id":"worker","type":"messagebus","label":"Webhook worker","sublabel":"dedupe + reconcile"}
+  ],
+  "segments": [
+    {"from":150,"to":255,"label":"Create durable intent"},
+    {"from":265,"to":390,"label":"Provider operation"},
+    {"from":400,"to":520,"label":"Confirm and reconcile"}
   ],
   "messages": [
-    {
-      "id": "request",
-      "from": "client",
-      "to": "edge",
-      "y": 160,
-      "label": "make request",
-      "variant": "default"
-    },
-    {
-      "id": "route",
-      "from": "edge",
-      "to": "service",
-      "y": 190,
-      "label": "validate and route",
-      "variant": "emphasis"
-    },
-    {
-      "id": "operation",
-      "from": "service",
-      "to": "state",
-      "y": 225,
-      "label": "apply payment system rule",
-      "variant": "default"
-    },
-    {
-      "id": "result",
-      "from": "state",
-      "to": "service",
-      "y": 260,
-      "label": "state or result",
-      "variant": "return"
-    },
-    {
-      "id": "response",
-      "from": "service",
-      "to": "edge",
-      "y": 295,
-      "label": "return outcome",
-      "variant": "return"
-    },
-    {
-      "id": "reply",
-      "from": "edge",
-      "to": "client",
-      "y": 325,
-      "label": "response",
-      "variant": "return"
-    }
+    {"id":"create","from":"customer","to":"api","y":160,"label":"POST intent + idempotency key","variant":"emphasis"},
+    {"id":"validate","from":"api","to":"payments","y":190,"label":"validate order + ownership","variant":"security"},
+    {"id":"persist","from":"payments","to":"db","y":220,"label":"insert intent + provider operation","variant":"emphasis"},
+    {"id":"created","from":"db","to":"payments","y":250,"label":"pending payment ID","variant":"return"},
+    {"id":"accepted","from":"payments","to":"api","y":280,"label":"return pending","variant":"return"},
+    {"id":"provider-call","from":"payments","to":"provider","y":315,"label":"authorize with stable key","variant":"emphasis"},
+    {"id":"provider-timeout","from":"provider","to":"payments","y":350,"label":"response delayed / unknown","variant":"return","note":"A timeout does not prove that the provider did no work."},
+    {"id":"webhook","from":"provider","to":"worker","y":405,"label":"signed success webhook","variant":"dashed"},
+    {"id":"dedupe","from":"worker","to":"db","y":440,"label":"insert event ID + guarded transition","variant":"emphasis"},
+    {"id":"ledger","from":"db","to":"worker","y":475,"label":"append one capture entry","variant":"return"},
+    {"id":"status","from":"worker","to":"api","y":510,"label":"payment captured","variant":"return"},
+    {"id":"notify","from":"api","to":"customer","y":545,"label":"show confirmed status","variant":"return"}
   ],
   "activations": [
-    {
-      "participant": "edge",
-      "from": 185,
-      "to": 330,
-      "type": "frontend"
-    },
-    {
-      "participant": "service",
-      "from": 205,
-      "to": 300,
-      "type": "backend"
-    },
-    {
-      "participant": "state",
-      "from": 220,
-      "to": 265,
-      "type": "database"
-    }
+    {"participant":"api","from":185,"to":287,"type":"frontend"},
+    {"participant":"payments","from":185,"to":365,"type":"backend"},
+    {"participant":"db","from":215,"to":485,"type":"database"},
+    {"participant":"provider","from":310,"to":412,"type":"cloud"},
+    {"participant":"worker","from":400,"to":520,"type":"messagebus"}
   ],
   "cards": [
-    {
-      "dot": "emerald",
-      "title": "Follow the handoff",
-      "items": [
-        "A payment service creates a durable payment intent, calls a payment provider safely, handles asynchronous outcomes, and reconciles ledger state.",
-        "a provider reserves funds without necessarily capturing them",
-        "Draw a payment lifecycle for authorize, capture, timeout, webhook, and refund. State which record is your sour"
-      ]
-    },
-    {
-      "dot": "orange",
-      "title": "Design attention",
-      "items": [
-        "Reliable payment workflows need idempotency and reconciliation; asynchronous provider results mean “timeout” does not mean “payment failed.”",
-        "Retrying a charge as a new operation after a timeout without checking the provider’s result or reusing an idempotency key.",
-        "Trace failure behavior and user-visible outcome"
-      ]
-    }
+    {"dot":"emerald","title":"Correctness invariant","items":["One customer intent produces at most one charge.","Persist the intent before calling the provider.","Write one ledger entry for each confirmed movement."]},
+    {"dot":"rose","title":"Uncertain outcome","items":["A timeout is not a decline.","Reuse the same provider idempotency key.","Resolve delayed outcomes from webhooks and reconciliation."]},
+    {"dot":"orange","title":"Duplicate-safe events","items":["Provider events can be delivered more than once.","Persist unique provider event IDs.","Guard state transitions and ledger writes transactionally."]}
   ]
 }
