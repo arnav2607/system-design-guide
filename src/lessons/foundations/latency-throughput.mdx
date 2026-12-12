@@ -10,7 +10,7 @@ Imagine a café. **Latency** is how long you wait for your own drink. **Throughp
 
 Measurements are often shown as **percentiles**. **p95 latency** is the time within which 95% of measured requests finish; the slowest 5% take longer. A **queue** is work waiting for a component. When requests arrive faster than a service can complete them, the queue grows and latency rises even if throughput has reached its limit.
 
-<div id="diagram" className="diagram-frame"><iframe className="diagram" src="/diagrams/latency-throughput.html" title="Request latency and throughput under load" /></div>
+<div id="diagram" className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/latency-throughput.html`} title="Request latency and throughput under load" /></div>
 
 <h2 id="trade-offs">Trade-offs and common mistakes</h2>
 

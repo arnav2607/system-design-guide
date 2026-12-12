@@ -21,7 +21,7 @@ Observability uses structured logs, numeric time-series metrics, and distributed
 
 The Archify sequence below shows a typical request path and the key handoff for logging, metrics, and tracing. Use it to trace who owns each step and where a failure or delay can appear.
 
-<div className="diagram-frame"><iframe className="diagram" src="/diagrams/logging-metrics-and-tracing.html" title="Logging, metrics, and tracing request sequence diagram" /></div>
+<div className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/logging-metrics-and-tracing.html`} title="Logging, metrics, and tracing request sequence diagram" /></div>
 
 <h2 id="trade-offs">Trade-offs and common mistakes</h2>
 

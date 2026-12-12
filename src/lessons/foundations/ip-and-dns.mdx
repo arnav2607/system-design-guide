@@ -10,7 +10,7 @@ An **IP (Internet Protocol) address** identifies a network endpoint so packets c
 
 **DNS (Domain Name System)** is a distributed lookup system. A **resolver** asks DNS servers for records that map a name to information such as an address. Answers have a **TTL (time to live)**, a period during which a resolver may reuse its cached answer. The browser then connects to an address; DNS itself does not carry the web page.
 
-<div id="diagram" className="diagram-frame"><iframe className="diagram" src="/diagrams/ip-and-dns.html" title="A browser resolving a name to an IP address" /></div>
+<div id="diagram" className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/ip-and-dns.html`} title="A browser resolving a name to an IP address" /></div>
 
 <h2 id="trade-offs">Trade-offs and common mistakes</h2>
 

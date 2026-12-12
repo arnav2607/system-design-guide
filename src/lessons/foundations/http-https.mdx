@@ -10,7 +10,7 @@ HTTP is like a shared order form: it gives the browser and server a predictable 
 
 **HTTPS** is HTTP protected by **TLS (Transport Layer Security)**. TLS encrypts data in transit, checks that the server presents a certificate for the requested name, and helps detect tampering. Encryption in transit protects the network conversation; it does not validate the application’s business logic or protect data after it reaches the server.
 
-<div id="diagram" className="diagram-frame"><iframe className="diagram" src="/diagrams/http-https.html" title="HTTP request and HTTPS protected response" /></div>
+<div id="diagram" className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/http-https.html`} title="HTTP request and HTTPS protected response" /></div>
 
 <h2 id="trade-offs">Trade-offs and common mistakes</h2>
 

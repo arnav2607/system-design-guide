@@ -21,7 +21,7 @@ An idempotent operation can be safely repeated with the same effect, which is es
 
 The Archify sequence below shows a typical request path and the key handoff for idempotency. Use it to trace who owns each step and where a failure or delay can appear.
 
-<div className="diagram-frame"><iframe className="diagram" src="/diagrams/idempotency.html" title="Idempotency request sequence diagram" /></div>
+<div className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/idempotency.html`} title="Idempotency request sequence diagram" /></div>
 
 <h2 id="trade-offs">Trade-offs and common mistakes</h2>
 

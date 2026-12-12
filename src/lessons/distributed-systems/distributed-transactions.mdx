@@ -21,7 +21,7 @@ A distributed transaction coordinates changes across independent data stores so 
 
 The Archify sequence below shows a typical request path and the key handoff for distributed transactions. Use it to trace who owns each step and where a failure or delay can appear.
 
-<div className="diagram-frame"><iframe className="diagram" src="/diagrams/distributed-transactions.html" title="Distributed transactions request sequence diagram" /></div>
+<div className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/distributed-transactions.html`} title="Distributed transactions request sequence diagram" /></div>
 
 <h2 id="trade-offs">Trade-offs and common mistakes</h2>
 

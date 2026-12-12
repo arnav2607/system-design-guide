@@ -10,7 +10,7 @@ Before moving house, you estimate how many boxes you need. You do not count ever
 
 For storage, estimate `items × bytes per item × retention period`. For traffic, estimate `requests per user × active users ÷ seconds in the period`. For average QPS, a day has 86,400 seconds; then apply a peak factor if demand is uneven. These are rough estimates, not measurements, so present a range when assumptions are uncertain.
 
-<div id="diagram" className="diagram-frame"><iframe className="diagram" src="/diagrams/estimation.html" title="Turning product assumptions into traffic and storage estimates" /></div>
+<div id="diagram" className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/estimation.html`} title="Turning product assumptions into traffic and storage estimates" /></div>
 
 <h2 id="trade-offs">Trade-offs and common mistakes</h2>
 

@@ -21,7 +21,7 @@ Replication copies data from a leader or peer to other nodes to improve read cap
 
 The Archify sequence below shows a typical request path and the key handoff for replication. Use it to trace who owns each step and where a failure or delay can appear.
 
-<div className="diagram-frame"><iframe className="diagram" src="/diagrams/replication.html" title="Replication request sequence diagram" /></div>
+<div className="diagram-frame"><iframe className="diagram" src={`${import.meta.env.BASE_URL}diagrams/replication.html`} title="Replication request sequence diagram" /></div>
 
 <h2 id="trade-offs">Trade-offs and common mistakes</h2>
 
