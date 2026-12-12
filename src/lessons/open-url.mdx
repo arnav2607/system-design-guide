@@ -1,0 +1,41 @@
+import Quiz from '../Quiz';
+
+<h2 id="simple-version">The simple version</h2>
+
+Imagine calling a friend at a new address. You first look up where they live in a directory (**DNS**), travel there over a route (**network connection**), ask for something (**request**), and get an answer back (**response**). A web browser does a similar series of steps when you open a page.
+
+<h2 id="technical-version">Under the hood</h2>
+
+1. **DNS** looks up a name such as `example.com` and returns an **IP address**. An IP address identifies a destination on a network. The answer can be cached, so the browser may already know it.
+2. The browser connects to that address. With **HTTPS**, **TLS** encrypts the connection so other people on the network cannot read or quietly change the conversation. Traditional HTTPS uses **TCP**, which delivers data reliably and in order. HTTP/3 uses **QUIC**, which is built on UDP.
+3. The browser sends an **HTTP request**, such as `GET /`. HTTP is the shared set of rules for asking for and returning web resources. `GET` means “give me this resource.”
+4. A **server** receives the request, runs application code, and may ask a **database** to find saved information. A database is an organized place to store and retrieve data.
+5. The server returns an HTTP **status code** and content. `200` means success, `404` means the resource was not found, and `500` means the server had an error. The browser draws the returned HTML and other files.
+
+<h2>A request in motion</h2>
+
+The diagram below follows one typical page request. Real websites often add steps such as a CDN, a load balancer, or more than one service.
+
+<div id="diagram" className="diagram-frame"><iframe className="diagram" src="/diagrams/open-url.html" title="Sequence of opening a URL" /></div>
+
+<h2 id="trade-offs">Trade-offs and common mistakes</h2>
+
+- **DNS caching:** it makes repeat visits faster and reduces lookup traffic, but a changed address may take time to be seen everywhere.
+- **TCP and UDP:** TCP handles ordered, reliable delivery for you; UDP has less built-in overhead and is useful when an application can handle details itself. Neither is universally “faster” for every workload.
+- **HTTPS:** encryption protects data in transit, but it does not make the server itself trustworthy or safe.
+- **One server:** it is easy to understand and inexpensive at first, but it becomes a single point of failure. A single point of failure is one component whose failure can stop the whole service.
+- **Network steps:** don’t assume they are instant or guaranteed. Each connection and service call can add delay or fail.
+
+<h2 id="check-yourself">Quick check</h2>
+
+<Quiz questions={[
+  { q: 'What does DNS look up?', options: ['A name and its IP address', 'A password and its hash', 'A page and its HTML'], answer: 0, why: 'DNS returns an address for a network name.' },
+  { q: 'What does TLS add to HTTPS?', options: ['A database', 'Encryption in transit', 'A faster CPU'], answer: 1, why: 'TLS protects the connection from being read or changed in transit.' },
+  { q: 'What does an HTTP 404 status mean?', options: ['Success', 'The resource was not found', 'The network is encrypted'], answer: 1, why: '404 says the requested resource could not be found.' },
+  { q: 'Which protocol is designed for reliable, ordered delivery?', options: ['DNS', 'TCP', 'HTML'], answer: 1, why: 'TCP provides reliable delivery in order.' },
+  { q: 'What is a risk of relying on one server?', options: ['It can become a single point of failure', 'It always encrypts traffic', 'It removes network delay'], answer: 0, why: 'If that one server fails, the service may stop.' },
+]} />
+
+## Practice
+
+Open your browser’s developer tools, choose the **Network** tab, and reload any site. Select its first request and find the status code and timing. Which part took longest? Write down one reason it might be slow.

@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Opening a URL",
+    "locale": "en",
+    "output": "public/diagrams/open-url.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    { "id": "browser", "type": "frontend", "label": "Browser", "sublabel": "your device" },
+    { "id": "dns", "type": "cloud", "label": "DNS", "sublabel": "name lookup" },
+    { "id": "balancer", "type": "cloud", "label": "Load balancer", "sublabel": "traffic router" },
+    { "id": "server", "type": "backend", "label": "Web server", "sublabel": "runs the app" },
+    { "id": "cache", "type": "database", "label": "Cache", "sublabel": "fast temporary data" },
+    { "id": "database", "type": "database", "label": "Database", "sublabel": "saved page data" }
+  ],
+  "messages": [
+    { "id": "dns-question", "from": "browser", "to": "dns", "y": 165, "label": "Where is example.com?", "variant": "emphasis" },
+    { "id": "dns-answer", "from": "dns", "to": "browser", "y": 193, "label": "IP address", "variant": "return" },
+    { "id": "https-request", "from": "browser", "to": "balancer", "y": 228, "label": "HTTPS: GET /", "variant": "emphasis" },
+    { "id": "route-request", "from": "balancer", "to": "server", "y": 263, "label": "Forward request", "variant": "emphasis" },
+    { "id": "cache-read", "from": "server", "to": "cache", "y": 298, "label": "Read page cache" },
+    { "id": "cache-miss", "from": "cache", "to": "server", "y": 326, "label": "Cache miss", "variant": "return" },
+    { "id": "database-query", "from": "server", "to": "database", "y": 361, "label": "Find page data", "variant": "emphasis" },
+    { "id": "database-result", "from": "database", "to": "server", "y": 389, "label": "Page data", "variant": "return" },
+    { "id": "cache-fill", "from": "server", "to": "cache", "y": 424, "label": "Save for next visit", "variant": "dashed" },
+    { "id": "server-response", "from": "server", "to": "balancer", "y": 459, "label": "200 OK + page", "variant": "return" },
+    { "id": "browser-response", "from": "balancer", "to": "browser", "y": 487, "label": "Show the page", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "browser", "from": 160, "to": 493, "type": "frontend" },
+    { "participant": "balancer", "from": 225, "to": 466, "type": "cloud" },
+    { "participant": "server", "from": 258, "to": 465, "type": "backend" },
+    { "participant": "cache", "from": 294, "to": 332, "type": "database" },
+    { "participant": "database", "from": 357, "to": 395, "type": "database" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Follow the request",
+      "items": [
+        "DNS finds an IP address for the website name.",
+        "The browser sends an HTTPS request through a load balancer.",
+        "This example follows a cache miss, so the server reads page data from the database.",
+        "The server saves the result in the cache and sends the page back."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "One common path",
+      "items": [
+        "Real deployments can arrange these components differently.",
+        "On a cache hit, the database lookup can be skipped."
+      ]
+    }
+  ]
+}

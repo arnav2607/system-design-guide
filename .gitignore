@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.archify/
+public/diagrams/*.delivery.json
+public/diagrams/*.browser-check.json
+public/diagrams/*.finalize*.json
